@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23070B19' stroke='%23F59E0B' stroke-width='5'/%3E%3Ccircle cx='30' cy='33' r='15' fill='%23F59E0B'/%3E%3Ccircle cx='38' cy='27' r='13' fill='%23070B19'/%3E%3Ccircle cx='45' cy='19' r='3' fill='%23F59E0B'/%3E%3C/svg%3E" />
     <title>
       Apollo 11: ก้าวแรกของมนุษยชาติบนดวงจันทร์ | สื่อการเรียนรู้อวกาศ
     </title>
@@ -1621,6 +1622,11 @@
       </div>
     </section>
 
+    <!-- ปุ่มกระโดดแบบลอย (เฉพาะมือถือ) -->
+    <button id="jump-float-btn" type="button" class="sm:hidden fixed left-1/2 -translate-x-1/2 z-40 px-6 py-3 rounded-full bg-gradient-to-r from-sky-500 to-sky-400 text-slate-950 font-semibold text-sm shadow-xl shadow-sky-500/30 opacity-0 pointer-events-none transition-opacity duration-300" style="bottom: calc(1rem + env(safe-area-inset-bottom, 0px));">
+      ↑ กดกระโดดพร้อมกัน
+    </button>
+
     <!-- ==================== ส่วนท้ายเว็บไซต์ (Footer) ==================== -->
     <footer class="border-t border-slate-800/80 bg-space-950 py-10">
       <div
@@ -2244,6 +2250,17 @@
       });
 
       updateGravityCalc(60);
+
+      // ปุ่มกระโดดแบบลอย (มือถือ): แสดงเมื่อเลื่อนอยู่ในส่วนจำลองการกระโดด
+      const floatJumpBtn = document.getElementById('jump-float-btn');
+      const simCard = jumpSimBtn.closest('.glass-card');
+      if (floatJumpBtn && simCard && 'IntersectionObserver' in window) {
+        floatJumpBtn.addEventListener('click', () => jumpSimBtn.click());
+        new IntersectionObserver(([entry]) => {
+          floatJumpBtn.classList.toggle('opacity-0', !entry.isIntersecting);
+          floatJumpBtn.classList.toggle('pointer-events-none', !entry.isIntersecting);
+        }, { threshold: 0.1 }).observe(simCard);
+      }
 
         /* --------------------------------------------------------
            6. แบบทดสอบวัดความรู้ (Interactive Quiz 5 ข้อ)
