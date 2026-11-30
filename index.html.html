@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Apollo 11: ก้าวแรกของมนุษยชาติบนดวงจันทร์ | สื่อการเรียนรู้อวกาศ
+    </title>
+
+    <!-- Google Fonts: Prompt (ภาษาไทยอ่านง่าย ทันสมัย) และ Orbitron (ตัวเลขสไตล์อวกาศ) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Prompt:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              space: {
+                950: '#070B19',
+                900: '#0B1226',
+                800: '#131C36',
+                700: '#1E293B',
+              },
+              nasaGold: '#F59E0B',
+              spaceCyan: '#38BDF8',
+            },
+            fontFamily: {
+              sans: ['Prompt', 'sans-serif'],
+              display: ['Orbitron', 'Prompt', 'sans-serif'],
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      /* ตั้งค่าพื้นฐานและพื้นหลังอวกาศ */
+      body {
+        background-color: #070B19;
+        color: #E2E8F0;
+        font-family: 'Prompt', sans-serif;
+        overflow-x: hidden;
+      }
+
+      /* เอฟเฟกต์ดาวระยิบระยับ */
+      @keyframes twinkle {
+        0%, 100% { opacity: 0.25; transform: scale(0.9); }
+        50% { opacity: 1; transform: scale(1.25); }
+      }
+
+      .star {
+        position: absolute;
+        border-radius: 9999px;
+        background-color: #ffffff;
+        animation: twinkle var(--duration, 3s) ease-in-out infinite;
+        animation-delay: var(--delay, 0s);
+        pointer-events: none;
+      }
+
+      /* แอนิเมชันลอยตัวของดวงจันทร์และยาน */
+      @keyframes floatSlow {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-12px); }
+      }
+
+      .animate-float {
+        animation: floatSlow 6s ease-in-out infinite;
+      }
+
+      /* แอนิเมชันวงโคจร */
+      @keyframes orbitSpin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      .animate-orbit {
+        animation: orbitSpin 26s linear infinite;
+        transform-origin: center;
+      }
+
+      /* การ์ดสไตล์กระจกฝ้าอวกาศ (Glassmorphism) */
+      .glass-card {
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+      }
+
+      /* แสงเรืองรองของดวงจันทร์ */
+      .moon-glow {
+        filter: drop-shadow(0 0 38px rgba(56, 189, 248, 0.25)) drop-shadow(0 0 18px rgba(245, 158, 11, 0.15));
+      }
+
+      /* ไฮไลต์ชิ้นส่วนจรวด SVG เมื่อคลิกหรือชี้เมาส์ */
+      .rocket-part {
+        cursor: pointer;
+        transition: all 0.25s ease;
+      }
+      .rocket-part:hover {
+        filter: brightness(1.25);
+      }
+      .rocket-part.active-part {
+        filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.85));
+      }
+
+      /* แอนิเมชันกระโดดเปรียบเทียบแรงโน้มถ่วง */
+      @keyframes jumpEarth {
+        0% { transform: translateY(0); }
+        45% { transform: translateY(-28px); }
+        100% { transform: translateY(0); }
+      }
+
+      @keyframes jumpMoon {
+        0% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-148px) rotate(-6deg); }
+        100% { transform: translateY(0) rotate(0deg); }
+      }
+
+      .jumping-earth {
+        animation: jumpEarth 0.75s cubic-bezier(0.33, 1, 0.68, 1);
+      }
+
+      .jumping-moon {
+        animation: jumpMoon 2.1s cubic-bezier(0.25, 0.9, 0.35, 1);
+      }
+
+      /* ปรับแต่ง Range Slider ให้เข้าธีม */
+      input[type='range'] {
+        accent-color: #F59E0B;
+      }
+    </style>
+  </head>
+  <body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+    <!-- ==================== 1. แถบนำทางด้านบน (Sticky Navbar) ==================== -->
+    <header
+      class="sticky top-0 z-50 border-b border-slate-800/80 bg-space-950/85 backdrop-blur-lg"
+    >
+      <!-- แถบแสดงความคืบหน้าการเลื่อนหน้าเว็บ -->
+      <div
+        id="scroll-progress"
+        class="h-0.5 bg-gradient-to-r from-amber-400 via-sky-400 to-amber-500 w-0 transition-all duration-100"
+      ></div>
+
+      <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <!-- โลโก้เว็บไซต์ -->
+          <a href="#hero" class="flex items-center gap-3 group">
+            <div
+              class="w-9 h-9 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 p-0.5 shadow-lg shadow-amber-500/20 group-hover:scale-105 transition"
+            >
+              <div
+                class="w-full h-full rounded-full bg-space-950 flex items-center justify-center"
+              >
+                <svg
+                  class="w-5 h-5 text-amber-400"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M12 2a9.95 9.95 0 0 0-7.07 2.93A10 10 0 1 0 19.07 19.07 7.5 7.5 0 0 1 12 2z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <circle cx="17" cy="7" r="1.5" fill="currentColor" />
+                </svg>
+              </div>
+            </div>
+            <div>
+              <span
+                class="font-display font-bold text-base sm:text-lg tracking-wider text-white"
+                >APOLLO <span class="text-amber-400">11</span></span
+              >
+              <span
+                class="hidden sm:block text-[10px] text-slate-400 tracking-widest -mt-1"
+                >LUNAR LEARNING LAB</span
+              >
+            </div>
+          </a>
+
+          <!-- เมนูหลักบนหน้าจอใหญ่ -->
+          <div class="hidden md:flex items-center gap-1 lg:gap-2">
+            <a
+              href="#hero"
+              class="px-3 py-2 rounded-lg text-sm text-slate-300 hover:text-amber-400 hover:bg-slate-800/60 transition"
+              >หน้าแรก</a
+            >
+            <a
+              href="#timeline"
+              class="px-3 py-2 rounded-lg text-sm text-slate-300 hover:text-amber-400 hover:bg-slate-800/60 transition"
+              >ไทม์ไลน์ภารกิจ</a
+            >
+            <a
+              href="#crew"
+              class="px-3 py-2 rounded-lg text-sm text-slate-300 hover:text-amber-400 hover:bg-slate-800/60 transition"
+              >นักบินอวกาศ</a
+            >
+            <a
+              href="#spacecraft"
+              class="px-3 py-2 rounded-lg text-sm text-slate-300 hover:text-amber-400 hover:bg-slate-800/60 transition"
+              >ยานอวกาศ</a
+            >
+            <a
+              href="#gravity-lab"
+              class="px-3 py-2 rounded-lg text-sm text-slate-300 hover:text-amber-400 hover:bg-slate-800/60 transition"
+              >ทดลองแรงโน้มถ่วง</a
+            >
+            <a
+              href="#quiz"
+              class="ml-2 px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 shadow-md shadow-amber-500/20 transition"
+              >แบบทดสอบ</a
+            >
+          </div>
+
+          <!-- ปุ่มเปิด-ปิดเมนูบนมือถือ -->
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="เปิดเมนูนำทาง"
+            class="md:hidden p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition"
+          >
+            <svg
+              id="menu-icon-open"
+              class="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 6h16M4 12h16M4 18h16"
+              />
+            </svg>
+            <svg
+              id="menu-icon-close"
+              class="w-6 h-6 hidden"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <!-- เมนูดรอปดาวน์สำหรับมือถือ -->
+        <div
+          id="mobile-menu"
+          class="hidden md:hidden pb-4 pt-2 border-t border-slate-800/80 space-y-1"
+        >
+          <a
+            href="#hero"
+            class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800/80 hover:text-amber-400"
+            >หน้าแรก</a
+          >
+          <a
+            href="#timeline"
+            class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800/80 hover:text-amber-400"
+            >ไทม์ไลน์ภารกิจ</a
+          >
+          <a
+            href="#crew"
+            class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800/80 hover:text-amber-400"
+            >นักบินอวกาศ</a
+          >
+          <a
+            href="#spacecraft"
+            class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800/80 hover:text-amber-400"
+            >ยานอวกาศ</a
+          >
+          <a
+            href="#gravity-lab"
+            class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800/80 hover:text-amber-400"
+            >ทดลองแรงโน้มถ่วง</a
+          >
+          <a
+            href="#quiz"
+            class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30"
+            >แบบทดสอบวัดความรู้</a
+          >
+        </div>
+      </nav>
+    </header>
+
+    <!-- ==================== 2. ส่วนหน้าแรก (Hero Section) ==================== -->
+    <section
+      id="hero"
+      class="relative min-h-[92vh] flex items-center py-16 sm:py-24 overflow-hidden"
+    >
+      <!-- พื้นหลังหมู่ดาว (สร้างด้วย JavaScript) -->
+      <div id="starfield" class="absolute inset-0 z-0 overflow-hidden"></div>
+
+      <!-- แสงเนบิวลาเรืองรองด้านหลัง -->
+      <div
+        class="absolute -top-24 -left-24 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"
+      ></div>
+      <div
+        class="absolute bottom-0 right-0 w-[28rem] h-[28rem] bg-amber-500/10 rounded-full blur-3xl pointer-events-none"
+      ></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <!-- ข้อความและสถิติสำคัญ -->
+          <div class="lg:col-span-7 text-center lg:text-left">
+            <div
+              class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-800/80 border border-sky-400/30 text-sky-300 text-xs sm:text-sm font-medium mb-6"
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"
+              ></span>
+              16–24 กรกฎาคม 1969 • ภารกิจประวัติศาสตร์ NASA
+            </div>
+
+            <h1
+              class="text-3xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight tracking-tight mb-5"
+            >
+              <span
+                class="font-display text-amber-400 block text-2xl sm:text-3xl mb-2 tracking-wider"
+                >APOLLO 11</span
+              >
+              ก้าวแรกของมนุษยชาติ<br class="hidden sm:inline" />บนดวงจันทร์
+            </h1>
+
+            <p
+              class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8"
+            >
+              ร่วมเดินทางย้อนเวลาสู่ภารกิจอวกาศที่ยิ่งใหญ่ที่สุดครั้งหนึ่งในประวัติศาสตร์
+              เมื่อมนุษย์สามารถเดินทางฝ่าห้วงอวกาศกว่า 3
+              แสนกิโลเมตรไปเหยียบพื้นผิวดวงจันทร์และกลับสู่โลกได้อย่างปลอดภัย
+            </p>
+
+            <!-- ปุ่มเริ่มเรียนรู้ -->
+            <div
+              class="flex flex-wrap items-center justify-center lg:justify-start gap-4 mb-12"
+            >
+              <a
+                href="#timeline"
+                class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-semibold text-base shadow-lg shadow-amber-500/25 hover:brightness-110 transition flex items-center gap-2"
+              >
+                เริ่มเรียนรู้ภารกิจ
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 7l5 5m0 0l-5 5m5-5H6"
+                  />
+                </svg>
+              </a>
+              <a
+                href="#gravity-lab"
+                class="px-6 py-3.5 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200 hover:border-sky-400/60 hover:text-sky-300 font-medium text-base transition"
+              >
+                ทดลองแรงโน้มถ่วงดวงจันทร์
+              </a>
+            </div>
+
+            <!-- สถิติสำคัญของภารกิจ (4 การ์ด) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              <div
+                class="glass-card rounded-2xl p-4 text-left hover:border-sky-400/40 transition"
+              >
+                <div
+                  class="font-display text-lg sm:text-xl font-bold text-sky-400"
+                >
+                  384,400
+                </div>
+                <div class="text-xs text-slate-400 mt-1">
+                  กิโลเมตร ระยะทางสู่ดวงจันทร์
+                </div>
+              </div>
+              <div
+                class="glass-card rounded-2xl p-4 text-left hover:border-amber-400/40 transition"
+              >
+                <div
+                  class="font-display text-lg sm:text-xl font-bold text-amber-400"
+                >
+                  8 วัน 3 ชม.
+                </div>
+                <div class="text-xs text-slate-400 mt-1">
+                  ระยะเวลาปฏิบัติภารกิจรวม
+                </div>
+              </div>
+              <div
+                class="glass-card rounded-2xl p-4 text-left hover:border-sky-400/40 transition"
+              >
+                <div
+                  class="font-display text-lg sm:text-xl font-bold text-sky-400"
+                >
+                  21.5 กก.
+                </div>
+                <div class="text-xs text-slate-400 mt-1">
+                  หินและดินจากดวงจันทร์
+                </div>
+              </div>
+              <div
+                class="glass-card rounded-2xl p-4 text-left hover:border-amber-400/40 transition"
+              >
+                <div
+                  class="font-display text-lg sm:text-xl font-bold text-amber-400"
+                >
+                  ~650 ล้าน
+                </div>
+                <div class="text-xs text-slate-400 mt-1">
+                  ผู้ชมถ่ายทอดสดทั่วโลก
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ภาพดวงจันทร์และวงโคจรแบบ SVG เวกเตอร์ -->
+          <div class="lg:col-span-5 flex justify-center items-center">
+            <div class="relative w-72 h-72 sm:w-96 sm:h-96 animate-float">
+              <svg
+                viewBox="0 0 400 400"
+                class="w-full h-full moon-glow"
+                aria-label="ภาพประกอบดวงจันทร์และยานโคจร Apollo 11"
+              >
+                <defs>
+                  <radialGradient id="moonGrad" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#F8FAFC" />
+                    <stop offset="45%" stop-color="#CBD5E1" />
+                    <stop offset="85%" stop-color="#64748B" />
+                    <stop offset="100%" stop-color="#334155" />
+                  </radialGradient>
+                  <linearGradient
+                    id="orbitStroke"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="100%"
+                  >
+                    <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.8" />
+                    <stop
+                      offset="50%"
+                      stop-color="#F59E0B"
+                      stop-opacity="0.25"
+                    />
+                    <stop
+                      offset="100%"
+                      stop-color="#38BDF8"
+                      stop-opacity="0.1"
+                    />
+                  </linearGradient>
+                </defs>
+
+                <!-- วงโคจรด้านนอก -->
+                <circle
+                  cx="200"
+                  cy="200"
+                  r="175"
+                  fill="none"
+                  stroke="url(#orbitStroke)"
+                  stroke-width="1.5"
+                  stroke-dasharray="6 6"
+                />
+
+                <!-- ยาน Columbia ที่โคจรรอบดวงจันทร์ -->
+                <g class="animate-orbit">
+                  <g transform="translate(200, 25)">
+                    <rect
+                      x="-8"
+                      y="-4"
+                      width="12"
+                      height="8"
+                      rx="2"
+                      fill="#94A3B8"
+                    />
+                    <polygon points="4,-4 13,0 4,4" fill="#F59E0B" />
+                    <circle cx="-11" cy="0" r="2.5" fill="#38BDF8" />
+                  </g>
+                </g>
+
+                <!-- ตัวดวงจันทร์ -->
+                <circle cx="200" cy="200" r="126" fill="url(#moonGrad)" />
+
+                <!-- หลุมอุกกาบาตและทะเลดวงจันทร์ (Maria) -->
+                <circle
+                  cx="155"
+                  cy="155"
+                  r="26"
+                  fill="#94A3B8"
+                  opacity="0.45"
+                />
+                <circle
+                  cx="158"
+                  cy="158"
+                  r="21"
+                  fill="#64748B"
+                  opacity="0.35"
+                />
+                <circle cx="235" cy="145" r="18" fill="#64748B" opacity="0.4" />
+                <circle
+                  cx="245"
+                  cy="225"
+                  r="32"
+                  fill="#475569"
+                  opacity="0.38"
+                />
+                <circle
+                  cx="170"
+                  cy="250"
+                  r="15"
+                  fill="#64748B"
+                  opacity="0.42"
+                />
+                <circle
+                  cx="122"
+                  cy="205"
+                  r="11"
+                  fill="#64748B"
+                  opacity="0.35"
+                />
+                <circle cx="215" cy="185" r="9" fill="#94A3B8" opacity="0.45" />
+
+                <!-- จุดลงจอด Sea of Tranquility -->
+                <g transform="translate(228, 192)">
+                  <circle cx="0" cy="0" r="12" fill="#F59E0B" opacity="0.22">
+                    <animate
+                      attributeName="r"
+                      values="8;16;8"
+                      dur="2.5s"
+                      repeatCount="indefinite"
+                    />
+                    <animate
+                      attributeName="opacity"
+                      values="0.4;0.05;0.4"
+                      dur="2.5s"
+                      repeatCount="indefinite"
+                    />
+                  </circle>
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="4.5"
+                    fill="#F59E0B"
+                    stroke="#070B19"
+                    stroke-width="1.5"
+                  />
+                  <line
+                    x1="6"
+                    y1="-6"
+                    x2="36"
+                    y2="-28"
+                    stroke="#F59E0B"
+                    stroke-width="1.2"
+                  />
+                  <rect
+                    x="34"
+                    y="-44"
+                    width="112"
+                    height="22"
+                    rx="6"
+                    fill="#0F172A"
+                    stroke="#F59E0B"
+                    stroke-width="1"
+                  />
+                  <text
+                    x="90"
+                    y="-29"
+                    text-anchor="middle"
+                    fill="#FDE68A"
+                    font-size="10"
+                    font-family="Prompt, sans-serif"
+                  >
+                    ทะเลแห่งความสงบ
+                  </text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ไทม์ไลน์ภารกิจแบบอินเทอร์แอกทีฟ (Interactive Timeline) ==================== -->
+    <section
+      id="timeline"
+      class="py-20 sm:py-24 relative border-t border-slate-800/70"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- หัวข้อส่วน -->
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <span
+            class="text-xs font-display tracking-widest uppercase text-sky-400"
+            >MISSION CHRONOLOGY</span
+          >
+          <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2 mb-3">
+            ไทม์ไลน์ภารกิจ Apollo 11
+          </h2>
+          <p class="text-slate-400 text-sm sm:text-base">
+            คลิกเลือกแต่ละช่วงเวลาสำคัญเพื่อสำรวจเหตุการณ์ประวัติศาสตร์ตั้งแต่ปล่อยจรวดจนกลับสู่โลกอย่างปลอดภัย
+          </p>
+        </div>
+
+        <!-- ปุ่มเลือกขั้นตอนภารกิจ (7 ขั้นตอน) -->
+        <div
+          id="timeline-steps"
+          class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 mb-8"
+          role="tablist"
+          aria-label="ขั้นตอนภารกิจ Apollo 11"
+        >
+          <!-- สร้างปุ่มอัตโนมัติด้วย JS -->
+        </div>
+
+        <!-- แผงแสดงรายละเอียดขั้นตอนที่เลือก -->
+        <div
+          class="glass-card rounded-3xl p-6 sm:p-8 lg:p-10 shadow-2xl border border-slate-700/60"
+        >
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- ภาพประกอบ SVG ประจำช่วงเวลา -->
+            <div
+              class="lg:col-span-5 flex flex-col items-center justify-center bg-space-950/70 rounded-2xl p-6 border border-slate-800 min-h-[250px]"
+            >
+              <div
+                id="timeline-svg-container"
+                class="w-48 h-48 flex items-center justify-center"
+              ></div>
+              <div
+                id="timeline-met"
+                class="mt-4 font-display text-xs tracking-wider text-sky-400 bg-sky-500/10 border border-sky-500/30 px-3 py-1 rounded-full"
+              ></div>
+            </div>
+
+            <!-- เนื้อหารายละเอียด -->
+            <div class="lg:col-span-7">
+              <div class="flex flex-wrap items-center gap-3 mb-3">
+                <span
+                  id="timeline-badge"
+                  class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                ></span>
+                <span
+                  id="timeline-date"
+                  class="text-sm text-slate-400 font-medium"
+                ></span>
+              </div>
+
+              <h3
+                id="timeline-title"
+                class="text-2xl sm:text-3xl font-bold text-white mb-4"
+              ></h3>
+              <p
+                id="timeline-desc"
+                class="text-slate-300 leading-relaxed text-sm sm:text-base mb-5"
+              ></p>
+
+              <!-- กล่องคำกล่าวหรือเกร็ดสำคัญ -->
+              <div
+                id="timeline-highlight-box"
+                class="rounded-2xl bg-slate-800/70 border-l-4 border-amber-400 p-4 mb-6"
+              >
+                <div
+                  class="text-xs font-semibold text-amber-400 mb-1"
+                  id="timeline-highlight-label"
+                >
+                  ไฮไลต์สำคัญ
+                </div>
+                <p
+                  id="timeline-highlight-text"
+                  class="text-sm text-slate-200 italic"
+                ></p>
+              </div>
+
+              <!-- ปุ่มเลื่อนก่อนหน้า / ถัดไป -->
+              <div
+                class="flex items-center justify-between pt-2 border-t border-slate-800"
+              >
+                <button
+                  id="timeline-prev"
+                  type="button"
+                  class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M15 19l-7-7 7-7"
+                    />
+                  </svg>
+                  ขั้นตอนก่อนหน้า
+                </button>
+                <span
+                  id="timeline-counter"
+                  class="font-display text-xs text-slate-400"
+                  >1 / 7</span
+                >
+                <button
+                  id="timeline-next"
+                  type="button"
+                  class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
+                >
+                  ขั้นตอนถัดไป
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. นักบินอวกาศทั้ง 3 นาย (The Crew) ==================== -->
+    <section
+      id="crew"
+      class="py-20 sm:py-24 bg-space-900/50 border-t border-slate-800/70"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+          <span
+            class="text-xs font-display tracking-widest uppercase text-amber-400"
+            >THE ASTRONAUTS</span
+          >
+          <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2 mb-3">
+            ลูกเรือผู้กล้าแห่ง Apollo 11
+          </h2>
+          <p class="text-slate-400 text-sm sm:text-base">
+            ความสำเร็จของภารกิจเกิดจากการทำงานประสานกันอย่างสมบูรณ์แบบของนักบินอวกาศทั้ง
+            3 นาย
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <!-- การ์ด 1: นีล อาร์มสตรอง -->
+          <article
+            class="glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between hover:-translate-y-1 hover:border-amber-400/50 transition duration-300"
+          >
+            <div>
+              <!-- ภาพหมวกอวกาศ SVG -->
+              <div class="flex items-center gap-4 mb-5">
+                <div
+                  class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500/20 to-slate-800 border border-amber-400/30 flex items-center justify-center shrink-0"
+                >
+                  <svg viewBox="0 0 80 80" class="w-16 h-16" aria-hidden="true">
+                    <circle
+                      cx="40"
+                      cy="40"
+                      r="30"
+                      fill="#E2E8F0"
+                      stroke="#94A3B8"
+                      stroke-width="3"
+                    />
+                    <ellipse cx="40" cy="41" rx="21" ry="16" fill="#F59E0B" />
+                    <path
+                      d="M25 36 Q40 28 55 36"
+                      fill="none"
+                      stroke="#FEF3C7"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                    />
+                    <rect
+                      x="26"
+                      y="64"
+                      width="28"
+                      height="8"
+                      rx="4"
+                      fill="#38BDF8"
+                    />
+                    <circle cx="13" cy="42" r="4" fill="#64748B" />
+                    <circle cx="67" cy="42" r="4" fill="#64748B" />
+                  </svg>
+                </div>
+                <div>
+                  <span
+                    class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-1"
+                    >ผู้บัญชาการภารกิจ</span
+                  >
+                  <h3 class="text-xl font-bold text-white">นีล อาร์มสตรอง</h3>
+                  <p class="text-xs text-slate-400 font-display">
+                    NEIL ARMSTRONG
+                  </p>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 text-sm text-slate-300 mb-5">
+                <p>
+                  <strong class="text-sky-300">ตำแหน่ง:</strong> Commander (CDR)
+                </p>
+                <p>
+                  <strong class="text-sky-300">บทบาทสำคัญ:</strong>
+                  มนุษย์คนแรกที่เหยียบพื้นผิวดวงจันทร์ เป็นผู้ควบคุมยาน Eagle
+                  ลงจอดด้วยมืออย่างเยือกเย็นเพื่อหลบหลีกก้อนหินขนาดใหญ่ขณะเชื้อเพลิงเหลือไม่ถึง
+                  30 วินาที
+                </p>
+                <p>
+                  <strong class="text-sky-300">ภารกิจพื้นผิว:</strong>
+                  ถ่ายภาพประวัติศาสตร์ เก็บตัวอย่างดิน-หินชุดแรก และเดินสำรวจนาน
+                  2 ชม. 31 นาที
+                </p>
+              </div>
+            </div>
+
+            <blockquote
+              class="rounded-2xl bg-space-950/70 p-4 border border-slate-800 text-xs sm:text-sm text-amber-200/90 italic"
+            >
+              "ก้าวเล็กๆ ของมนุษย์คนหนึ่ง
+              แต่เป็นก้าวกระโดดอันยิ่งใหญ่ของมนุษยชาติ"
+            </blockquote>
+          </article>
+
+          <!-- การ์ด 2: บัซซ์ อัลดริน -->
+          <article
+            class="glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between hover:-translate-y-1 hover:border-sky-400/50 transition duration-300"
+          >
+            <div>
+              <div class="flex items-center gap-4 mb-5">
+                <div
+                  class="w-20 h-20 rounded-2xl bg-gradient-to-br from-sky-500/20 to-slate-800 border border-sky-400/30 flex items-center justify-center shrink-0"
+                >
+                  <svg viewBox="0 0 80 80" class="w-16 h-16" aria-hidden="true">
+                    <circle
+                      cx="40"
+                      cy="40"
+                      r="30"
+                      fill="#E2E8F0"
+                      stroke="#94A3B8"
+                      stroke-width="3"
+                    />
+                    <ellipse cx="40" cy="41" rx="21" ry="16" fill="#D97706" />
+                    <circle
+                      cx="47"
+                      cy="41"
+                      r="6"
+                      fill="#FEF3C7"
+                      opacity="0.35"
+                    />
+                    <path
+                      d="M24 35 Q36 28 48 33"
+                      fill="none"
+                      stroke="#FDE68A"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                    />
+                    <rect
+                      x="26"
+                      y="64"
+                      width="28"
+                      height="8"
+                      rx="4"
+                      fill="#F59E0B"
+                    />
+                    <circle cx="13" cy="42" r="4" fill="#64748B" />
+                    <circle cx="67" cy="42" r="4" fill="#64748B" />
+                  </svg>
+                </div>
+                <div>
+                  <span
+                    class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30 mb-1"
+                    >นักบินยานลงจอด</span
+                  >
+                  <h3 class="text-xl font-bold text-white">บัซซ์ อัลดริน</h3>
+                  <p class="text-xs text-slate-400 font-display">BUZZ ALDRIN</p>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 text-sm text-slate-300 mb-5">
+                <p>
+                  <strong class="text-sky-300">ตำแหน่ง:</strong> Lunar Module
+                  Pilot (LMP)
+                </p>
+                <p>
+                  <strong class="text-sky-300">บทบาทสำคัญ:</strong> มนุษย์คนที่
+                  2 ที่เดินบนดวงจันทร์ (ตามหลังอาร์มสตรอง 19 นาที)
+                  เชี่ยวชาญด้านการนัดพบในวงโคจร (Orbital Rendezvous)
+                  และควบคุมระบบคอมพิวเตอร์นำร่อง
+                </p>
+                <p>
+                  <strong class="text-sky-300">ภารกิจพื้นผิว:</strong>
+                  ทดสอบการเคลื่อนไหวในแรงโน้มถ่วงต่ำ
+                  ติดตั้งเครื่องวัดแผ่นดินไหวและแผ่นสะท้อนเลเซอร์
+                </p>
+              </div>
+            </div>
+
+            <blockquote
+              class="rounded-2xl bg-space-950/70 p-4 border border-slate-800 text-xs sm:text-sm text-sky-200/90 italic"
+            >
+              "ความรกร้างอันงดงาม (Magnificent desolation)" —
+              คำนิยามแรกเมื่อมองเห็นพื้นผิวดวงจันทร์
+            </blockquote>
+          </article>
+
+          <!-- การ์ด 3: ไมเคิล คอลลินส์ -->
+          <article
+            class="glass-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between hover:-translate-y-1 hover:border-indigo-400/50 transition duration-300"
+          >
+            <div>
+              <div class="flex items-center gap-4 mb-5">
+                <div
+                  class="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-slate-800 border border-indigo-400/30 flex items-center justify-center shrink-0"
+                >
+                  <svg viewBox="0 0 80 80" class="w-16 h-16" aria-hidden="true">
+                    <circle
+                      cx="40"
+                      cy="40"
+                      r="30"
+                      fill="#E2E8F0"
+                      stroke="#94A3B8"
+                      stroke-width="3"
+                    />
+                    <ellipse cx="40" cy="41" rx="21" ry="16" fill="#0284C7" />
+                    <path
+                      d="M26 36 Q40 29 54 36"
+                      fill="none"
+                      stroke="#BAE6FD"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                    />
+                    <rect
+                      x="26"
+                      y="64"
+                      width="28"
+                      height="8"
+                      rx="4"
+                      fill="#818CF8"
+                    />
+                    <circle cx="13" cy="42" r="4" fill="#64748B" />
+                    <circle cx="67" cy="42" r="4" fill="#64748B" />
+                  </svg>
+                </div>
+                <div>
+                  <span
+                    class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 mb-1"
+                    >นักบินยานบังคับการ</span
+                  >
+                  <h3 class="text-xl font-bold text-white">ไมเคิล คอลลินส์</h3>
+                  <p class="text-xs text-slate-400 font-display">
+                    MICHAEL COLLINS
+                  </p>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 text-sm text-slate-300 mb-5">
+                <p>
+                  <strong class="text-sky-300">ตำแหน่ง:</strong> Command Module
+                  Pilot (CMP)
+                </p>
+                <p>
+                  <strong class="text-sky-300">บทบาทสำคัญ:</strong>
+                  ควบคุมยานบังคับการ
+                  <em>Columbia</em> โคจรรอบดวงจันทร์เพียงลำพังนานกว่า 21.5
+                  ชั่วโมง เพื่อรอรับเพื่อนร่วมทีมกลับขึ้นยานและพาทุกคนกลับสู่โลก
+                </p>
+                <p>
+                  <strong class="text-sky-300">เกร็ดน่าทึ่ง:</strong>
+                  ทุกครั้งที่ยานอ้อมไปด้านไกลของดวงจันทร์
+                  เขาขาดการติดต่อกับโลกและเพื่อนร่วมทีมนาน 48 นาที
+                  จนได้ฉายาว่ามนุษย์ที่โดดเดี่ยวที่สุด
+                </p>
+              </div>
+            </div>
+
+            <blockquote
+              class="rounded-2xl bg-space-950/70 p-4 border border-slate-800 text-xs sm:text-sm text-indigo-200/90 italic"
+            >
+              "การสำรวจไม่ใช่ทางเลือก แต่มันคือความจำเป็นของมนุษยชาติ"
+            </blockquote>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. สำรวจโครงสร้างยานอวกาศ (Spacecraft Explorer) ==================== -->
+    <section
+      id="spacecraft"
+      class="py-20 sm:py-24 border-t border-slate-800/70"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <span
+            class="text-xs font-display tracking-widest uppercase text-sky-400"
+            >SPACECRAFT ARCHITECTURE</span
+          >
+          <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2 mb-3">
+            สำรวจโครงสร้างจรวดและยานอวกาศ
+          </h2>
+          <p class="text-slate-400 text-sm sm:text-base">
+            คลิกที่ปุ่มแท็บหรือคลิกโดยตรงบนชิ้นส่วนของจรวด Saturn V
+            เพื่อดูหน้าที่และข้อมูลทางวิศวกรรมของแต่ละส่วน
+          </p>
+        </div>
+
+        <!-- แท็บเลือกชิ้นส่วน -->
+        <div
+          id="spacecraft-tabs"
+          class="flex flex-wrap justify-center gap-2.5 mb-8"
+        >
+          <!-- สร้างแท็บด้วย JS -->
+        </div>
+
+        <div
+          class="glass-card rounded-3xl p-6 sm:p-8 lg:p-10 border border-slate-700/60"
+        >
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- ไดอะแกรมจรวด Saturn V แบบคลิกได้ (SVG) -->
+            <div
+              class="lg:col-span-5 flex flex-col items-center justify-center bg-space-950/80 rounded-2xl p-6 border border-slate-800"
+            >
+              <div class="text-xs text-slate-400 mb-3 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                คลิกที่แต่ละส่วนของจรวด (ความสูงรวม 110.6 เมตร)
+              </div>
+
+              <svg
+                viewBox="0 0 220 420"
+                class="w-52 sm:w-56 h-auto"
+                aria-label="แผนภาพโครงสร้างจรวด Saturn V และยาน Apollo 11"
+              >
+                <!-- หอหนีภัย (Launch Escape Tower) -->
+                <line
+                  x1="110"
+                  y1="8"
+                  x2="110"
+                  y2="38"
+                  stroke="#E2E8F0"
+                  stroke-width="3"
+                />
+                <polygon points="106,36 114,36 110,24" fill="#F8FAFC" />
+
+                <!-- ส่วนที่ 4: ยานบังคับการและบริการ Columbia (CSM) -->
+                <g id="svg-part-csm" class="rocket-part" data-part="csm">
+                  <polygon
+                    points="110,38 97,62 123,62"
+                    fill="#E2E8F0"
+                    stroke="#38BDF8"
+                    stroke-width="1.5"
+                  />
+                  <rect
+                    x="97"
+                    y="62"
+                    width="26"
+                    height="32"
+                    fill="#CBD5E1"
+                    stroke="#38BDF8"
+                    stroke-width="1.5"
+                  />
+                  <text
+                    x="148"
+                    y="68"
+                    fill="#94A3B8"
+                    font-size="10"
+                    font-family="Prompt, sans-serif"
+                  >
+                    Columbia
+                  </text>
+                  <line
+                    x1="125"
+                    y1="65"
+                    x2="144"
+                    y2="65"
+                    stroke="#475569"
+                    stroke-dasharray="2 2"
+                  />
+                </g>
+
+                <!-- ส่วนที่ 5: ยานลงจอดดวงจันทร์ Eagle (LM) ซ่อนในส่วนเชื่อมต่อ SLA -->
+                <g id="svg-part-lm" class="rocket-part" data-part="lm">
+                  <polygon
+                    points="97,94 123,94 129,124 91,124"
+                    fill="#F59E0B"
+                    fill-opacity="0.25"
+                    stroke="#F59E0B"
+                    stroke-width="1.5"
+                  />
+                  <!-- ไอคอนยาน Eagle ภายใน -->
+                  <polygon points="110,100 102,110 118,110" fill="#F59E0B" />
+                  <rect x="103" y="110" width="14" height="8" fill="#FBBF24" />
+                  <text
+                    x="148"
+                    y="112"
+                    fill="#FCD34D"
+                    font-size="10"
+                    font-family="Prompt, sans-serif"
+                  >
+                    Eagle (LM)
+                  </text>
+                  <line
+                    x1="128"
+                    y1="109"
+                    x2="144"
+                    y2="109"
+                    stroke="#F59E0B"
+                    stroke-dasharray="2 2"
+                  />
+                </g>
+
+                <!-- ส่วนที่ 3: ท่อนที่ 3 (S-IVB) -->
+                <g id="svg-part-s4b" class="rocket-part" data-part="s4b">
+                  <rect
+                    x="91"
+                    y="124"
+                    width="38"
+                    height="58"
+                    fill="#F1F5F9"
+                    stroke="#64748B"
+                    stroke-width="1.5"
+                  />
+                  <rect x="91" y="156" width="38" height="12" fill="#0F172A" />
+                  <text
+                    x="148"
+                    y="156"
+                    fill="#94A3B8"
+                    font-size="10"
+                    font-family="Prompt, sans-serif"
+                  >
+                    ท่อนที่ 3
+                  </text>
+                  <line
+                    x1="131"
+                    y1="153"
+                    x2="144"
+                    y2="153"
+                    stroke="#475569"
+                    stroke-dasharray="2 2"
+                  />
+                </g>
+
+                <!-- ส่วนที่ 2: ท่อนที่ 2 (S-II) -->
+                <g id="svg-part-s2" class="rocket-part" data-part="s2">
+                  <polygon
+                    points="91,182 129,182 136,196 84,196"
+                    fill="#1E293B"
+                    stroke="#64748B"
+                    stroke-width="1.2"
+                  />
+                  <rect
+                    x="84"
+                    y="196"
+                    width="52"
+                    height="86"
+                    fill="#F8FAFC"
+                    stroke="#64748B"
+                    stroke-width="1.5"
+                  />
+                  <rect x="84" y="256" width="52" height="14" fill="#0F172A" />
+                  <text
+                    x="110"
+                    y="236"
+                    text-anchor="middle"
+                    fill="#EF4444"
+                    font-size="10"
+                    font-weight="bold"
+                    font-family="Orbitron, sans-serif"
+                  >
+                    USA
+                  </text>
+                  <text
+                    x="148"
+                    y="240"
+                    fill="#94A3B8"
+                    font-size="10"
+                    font-family="Prompt, sans-serif"
+                  >
+                    ท่อนที่ 2
+                  </text>
+                  <line
+                    x1="138"
+                    y1="237"
+                    x2="144"
+                    y2="237"
+                    stroke="#475569"
+                    stroke-dasharray="2 2"
+                  />
+                </g>
+
+                <!-- ส่วนที่ 1: ท่อนที่ 1 (S-IC) -->
+                <g id="svg-part-s1" class="rocket-part" data-part="s1">
+                  <rect
+                    x="84"
+                    y="282"
+                    width="52"
+                    height="106"
+                    fill="#F8FAFC"
+                    stroke="#64748B"
+                    stroke-width="1.5"
+                  />
+                  <!-- แถบดำสลับขาวเอกลักษณ์ Saturn V -->
+                  <rect x="84" y="348" width="26" height="40" fill="#0F172A" />
+                  <rect x="110" y="282" width="26" height="22" fill="#0F172A" />
+                  <!-- ครีบจรวด -->
+                  <polygon points="84,366 64,390 84,388" fill="#334155" />
+                  <polygon points="136,366 156,390 136,388" fill="#334155" />
+                  <!-- หัวฉีดเครื่องยนต์ F-1 -->
+                  <polygon
+                    points="88,388 98,388 100,404 86,404"
+                    fill="#475569"
+                  />
+                  <polygon
+                    points="105,388 115,388 117,406 103,406"
+                    fill="#64748B"
+                  />
+                  <polygon
+                    points="122,388 132,388 134,404 120,404"
+                    fill="#475569"
+                  />
+                  <text
+                    x="148"
+                    y="336"
+                    fill="#94A3B8"
+                    font-size="10"
+                    font-family="Prompt, sans-serif"
+                  >
+                    ท่อนที่ 1
+                  </text>
+                  <line
+                    x1="138"
+                    y1="333"
+                    x2="144"
+                    y2="333"
+                    stroke="#475569"
+                    stroke-dasharray="2 2"
+                  />
+                </g>
+              </svg>
+            </div>
+
+            <!-- รายละเอียดและสเปกของชิ้นส่วนที่เลือก -->
+            <div class="lg:col-span-7">
+              <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold mb-3"
+                id="sc-subtitle"
+              ></div>
+              <h3
+                id="sc-title"
+                class="text-2xl sm:text-3xl font-bold text-white mb-4"
+              ></h3>
+              <p
+                id="sc-desc"
+                class="text-slate-300 leading-relaxed text-sm sm:text-base mb-6"
+              ></p>
+
+              <!-- ตารางสเปกสำคัญ 4 ช่อง -->
+              <div
+                id="sc-specs"
+                class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6"
+              >
+                <!-- แสดงด้วย JS -->
+              </div>
+
+              <!-- หน้าที่หลักในภารกิจ -->
+              <div
+                class="rounded-2xl bg-slate-800/60 border border-slate-700/80 p-4"
+              >
+                <h4
+                  class="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1.5"
+                >
+                  บทบาทสำคัญในภารกิจ Apollo 11
+                </h4>
+                <p
+                  id="sc-role"
+                  class="text-sm text-slate-200 leading-relaxed"
+                ></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+ <!-- ==================== 6. มุมทดลองวิทย์: เครื่องคำนวณน้ำหนักบนดวงจันทร์ (Lunar Gravity Lab) ==================== -->
+  <section id="gravity-lab" class="py-20 sm:py-24 bg-space-900/50 border-t border-slate-800/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="text-xs font-display tracking-widest uppercase text-amber-400">LUNAR GRAVITY LAB</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2 mb-3">ทดลองแรงโน้มถ่วงบนดวงจันทร์</h2>
+        <p class="text-slate-400 text-sm sm:text-base">แรงโน้มถ่วงบนดวงจันทร์มีค่าเพียงประมาณ 1 ใน 6 (16.5%) ของโลก ลองกรอกน้ำหนักของคุณเพื่อดูว่าจะตัวเบาและกระโดดได้สูงแค่ไหน!</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-10">
+        <!-- แผงควบคุมการคำนวณ (ฝั่งซ้าย) -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <label for="earth-weight-input" class="block text-sm font-semibold text-slate-200 mb-2">
+              น้ำหนักของคุณบนโลก (กิโลกรัม)
+            </label>
+            <div class="flex items-center gap-3 mb-4">
+              <input
+                id="earth-weight-input"
+                type="number"
+                min="20"
+                max="150"
+                value="60"
+                class="w-32 px-4 py-3 rounded-xl bg-space-950 border border-slate-700 text-white font-display text-xl font-bold focus:outline-none focus:border-amber-400"
+              />
+              <span class="text-slate-400 font-medium">กิโลกรัม (20–150 กก.)</span>
+            </div>
+
+            <!-- แถบเลื่อน Slider (20 - 150 กก.) -->
+            <input
+              id="earth-weight-slider"
+              type="range"
+              min="20"
+              max="150"
+              value="60"
+              aria-label="เลื่อนปรับน้ำหนักบนโลก"
+              class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer mb-2"
+            />
+            <div class="flex justify-between text-[11px] text-slate-500 font-display mb-5">
+              <span>20 กก.</span>
+              <span>80 กก.</span>
+              <span>150 กก.</span>
+            </div>
+
+            <!-- Checkbox เสริม: สวมชุดอวกาศ A7L (+81 กก.) -->
+            <label for="spacesuit-checkbox" class="flex items-center gap-3 p-3.5 rounded-2xl bg-space-950/80 border border-slate-700/80 hover:border-amber-400/50 cursor-pointer transition mb-6 select-none">
+              <input
+                id="spacesuit-checkbox"
+                type="checkbox"
+                class="w-5 h-5 rounded border-slate-600 bg-slate-800 text-amber-500 focus:ring-amber-400 focus:ring-offset-0 cursor-pointer"
+              />
+              <div class="flex-1">
+                <div class="text-sm font-semibold text-slate-100">สวมชุดอวกาศ A7L (+81 กก.)</div>
+                <div class="text-xs text-slate-400">เพิ่มน้ำหนักชุดอวกาศและถังออกซิเจนจริงของภารกิจ Apollo 11</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- ผลลัพธ์การคำนวณน้ำหนักบนโลกและดวงจันทร์แบบเรียลไทม์ -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-gradient-to-br from-sky-500/15 to-space-950 border border-sky-400/40 p-4">
+              <div class="text-xs text-sky-300 font-medium mb-1">น้ำหนักรวมบนโลก (1G)</div>
+              <div class="font-display text-2xl sm:text-3xl font-bold text-sky-400">
+                <span id="earth-weight-output">60.0</span> <span class="text-sm font-sans font-normal text-sky-200">กก.</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-1">แรงโน้มถ่วง 9.81 m/s²</div>
+            </div>
+
+            <div class="rounded-2xl bg-gradient-to-br from-amber-500/15 to-space-950 border border-amber-400/40 p-4">
+              <div class="text-xs text-amber-300 font-medium mb-1">น้ำหนักรวมบนดวงจันทร์ (0.165G)</div>
+              <div class="font-display text-2xl sm:text-3xl font-bold text-amber-400">
+                <span id="moon-weight-output">9.9</span> <span class="text-sm font-sans font-normal text-amber-200">กก.</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-1">แรงโน้มถ่วง 1.62 m/s²</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ห้องจำลองการกระโดดเปรียบเทียบแบบฟิสิกส์จริง (ฝั่งขวา) -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h3 class="text-lg font-bold text-white">จำลองการกระโดด: โลก vs ดวงจันทร์</h3>
+              <p class="text-xs text-slate-400">อ้างอิงพลังงานการถีบตัวคงที่ (h = E / m·g) ปรับตามน้ำหนักฝั่งซ้ายทันที</p>
+            </div>
+            <button id="jump-sim-btn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-sky-400 hover:brightness-110 text-slate-950 font-semibold text-sm shadow-lg shadow-sky-500/20 transition flex items-center justify-center gap-1.5 shrink-0">
+              <span>กดเพื่อทดลองกระโดดพร้อมกัน!</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
+            <!-- ช่องจำลองบนโลก (1G) -->
+            <div class="flex flex-col gap-2.5">
+              <!-- ป้ายข้อมูลสถิติฝั่งโลก -->
+              <div class="rounded-xl bg-space-950/80 border border-sky-500/30 p-2.5 grid grid-cols-3 gap-1 text-center">
+                <div>
+                  <div class="text-[10px] text-slate-400">น้ำหนัก (1G)</div>
+                  <div id="sim-earth-weight" class="font-display text-xs font-bold text-sky-300">60.0 กก.</div>
+                </div>
+                <div class="border-x border-slate-800">
+                  <div class="text-[10px] text-slate-400">ความสูง</div>
+                  <div id="sim-earth-height" class="font-display text-xs font-bold text-white">0.50 ม.</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-slate-400">ลอยตัว</div>
+                  <div id="sim-earth-time" class="font-display text-xs font-bold text-sky-300">0.64 วิ.</div>
+                </div>
+              </div>
+
+              <!-- กล่องจำลองการกระโดดบนโลก -->
+              <div id="earth-chamber" class="relative rounded-2xl bg-gradient-to-b from-sky-950/60 to-slate-900 border border-slate-700/70 h-72 overflow-hidden flex flex-col justify-between p-3">
+                <div class="flex justify-between items-center text-xs z-10">
+                  <span class="font-semibold text-sky-300">โลก (Earth • 1G)</span>
+                  <span class="font-display text-[10px] text-slate-400">9.81 m/s²</span>
+                </div>
+
+                <!-- เส้นระดับความสูงสูงสุด (Peak Marker) ฝั่งโลก -->
+                <div id="earth-peak-line" class="absolute inset-x-3 border-t border-dashed border-sky-400/70 pointer-events-none transition-all duration-300 flex justify-end" style="bottom: 34px;">
+                  <span id="earth-peak-label" class="text-[10px] font-display text-sky-300 bg-space-950/80 px-1.5 py-0.5 rounded -mt-2.5">สูงสุด 0.50 ม.</span>
+                </div>
+
+                <!-- พื้นที่ลอยตัวของนักบินอวกาศ -->
+                <div class="relative flex-1 flex items-end justify-center pb-1">
+                  <div id="astronaut-earth" class="relative flex flex-col items-center will-change-transform">
+                    <span id="earth-live-height" class="mb-1 px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-[10px] font-display text-sky-200 opacity-0 transition-opacity">0.00 ม.</span>
+                    <svg viewBox="0 0 50 60" class="w-11 h-12">
+                      <circle cx="25" cy="14" r="10" fill="#E2E8F0"/>
+                      <ellipse cx="25" cy="14" rx="7" ry="5" fill="#38BDF8"/>
+                      <rect x="16" y="25" width="18" height="18" rx="4" fill="#F8FAFC"/>
+                      <line x1="19" y1="43" x2="17" y2="56" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"/>
+                      <line x1="31" y1="43" x2="33" y2="56" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="h-3 rounded-lg bg-emerald-700/70 border-t border-emerald-400/50 z-10"></div>
+              </div>
+            </div>
+
+            <!-- ช่องจำลองบนดวงจันทร์ (0.165G) -->
+            <div class="flex flex-col gap-2.5">
+              <!-- ป้ายข้อมูลสถิติฝั่งดวงจันทร์ -->
+              <div class="rounded-xl bg-space-950/80 border border-amber-500/30 p-2.5 grid grid-cols-3 gap-1 text-center">
+                <div>
+                  <div class="text-[10px] text-slate-400">น้ำหนัก (0.165G)</div>
+                  <div id="sim-moon-weight" class="font-display text-xs font-bold text-amber-300">9.9 กก.</div>
+                </div>
+                <div class="border-x border-slate-800">
+                  <div class="text-[10px] text-slate-400">ความสูง</div>
+                  <div id="sim-moon-height" class="font-display text-xs font-bold text-white">3.03 ม.</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-slate-400">ลอยตัว</div>
+                  <div id="sim-moon-time" class="font-display text-xs font-bold text-amber-300">3.87 วิ.</div>
+                </div>
+              </div>
+
+              <!-- กล่องจำลองการกระโดดบนดวงจันทร์ -->
+              <div id="moon-chamber" class="relative rounded-2xl bg-gradient-to-b from-space-950 to-slate-900 border border-amber-500/40 h-72 overflow-hidden flex flex-col justify-between p-3">
+                <div class="flex justify-between items-center text-xs z-10">
+                  <span class="font-semibold text-amber-300">ดวงจันทร์ (Moon • 0.165G)</span>
+                  <span class="font-display text-[10px] text-slate-400">1.62 m/s²</span>
+                </div>
+
+                <!-- เส้นระดับความสูงสูงสุด (Peak Marker) ฝั่งดวงจันทร์ -->
+                <div id="moon-peak-line" class="absolute inset-x-3 border-t border-dashed border-amber-400/70 pointer-events-none transition-all duration-300 flex justify-end" style="bottom: 85px;">
+                  <span id="moon-peak-label" class="text-[10px] font-display text-amber-300 bg-space-950/80 px-1.5 py-0.5 rounded -mt-2.5">สูงสุด 3.03 ม.</span>
+                </div>
+
+                <!-- พื้นที่ลอยตัวของนักบินอวกาศ -->
+                <div class="relative flex-1 flex items-end justify-center pb-1">
+                  <div id="astronaut-moon" class="relative flex flex-col items-center will-change-transform">
+                    <span id="moon-live-height" class="mb-1 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-display text-amber-200 opacity-0 transition-opacity">0.00 ม.</span>
+                    <svg viewBox="0 0 50 60" class="w-11 h-12">
+                      <circle cx="25" cy="14" r="10" fill="#E2E8F0"/>
+                      <ellipse cx="25" cy="14" rx="7" ry="5" fill="#F59E0B"/>
+                      <rect x="16" y="25" width="18" height="18" rx="4" fill="#F8FAFC"/>
+                      <line x1="19" y1="43" x2="17" y2="56" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"/>
+                      <line x1="31" y1="43" x2="33" y2="56" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="h-3 rounded-lg bg-slate-600/80 border-t border-slate-400/60 z-10"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- คำอธิบายหลักฟิสิกส์สั้นๆ ใต้กรอบจำลอง -->
+          <p class="mt-4 text-xs text-slate-400 bg-space-950/60 border border-slate-800 rounded-xl px-4 py-2.5 leading-relaxed">
+            <strong class="text-amber-300">หลักฟิสิกส์:</strong> น้ำหนักที่มากขึ้นต้องใช้แรงต้านแรงโน้มถ่วงมากขึ้น จึงทำให้ความสูงในการกระโดดลดลงและตกถึงพื้นเร็วขึ้นเมื่อออกแรงถีบตัวด้วยพลังงานเท่าเดิม (<span class="font-display text-slate-300">h = E / m·g</span>)
+          </p>
+        </div>
+      </div>
+
+      <!-- เกร็ดความรู้วิทยาศาสตร์น่ารู้ -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="glass-card rounded-2xl p-5 border-t-2 border-t-amber-400">
+          <h4 class="font-bold text-white text-base mb-2">ทำไมรอยเท้าบนดวงจันทร์ไม่จางหาย?</h4>
+          <p class="text-sm text-slate-300 leading-relaxed">ดวงจันทร์ไม่มีชั้นบรรยากาศ ไม่มีลม และไม่มีฝน ทำให้รอยเท้าของนักบินอวกาศ Apollo 11 สามารถคงสภาพอยู่บนฝุ่นดวงจันทร์ได้ยาวนานนับล้านปี</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 border-t-2 border-t-sky-400">
+          <h4 class="font-bold text-white text-base mb-2">ชุดอวกาศหนัก 82 กก. แต่เดินได้สบาย</h4>
+          <p class="text-sm text-slate-300 leading-relaxed">ชุดอวกาศ A7L พร้อมถังออกซิเจนมีน้ำหนักรวมถึง 82 กิโลกรัมบนโลก แต่เมื่ออยู่บนดวงจันทร์จะมีน้ำหนักเหลือเพียงประมาณ 13.5 กิโลกรัมเท่านั้น</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 border-t-2 border-t-indigo-400">
+          <h4 class="font-bold text-white text-base mb-2">คอมพิวเตอร์ Apollo ช้ากว่าสมาร์ตโฟนยุคนี้</h4>
+          <p class="text-sm text-slate-300 leading-relaxed">คอมพิวเตอร์นำร่อง Apollo Guidance Computer (AGC) มีหน่วยความจำ RAM เพียง ~4 KB เท่านั้น แต่สามารถคำนวณวิถีโคจรลงจอดดวงจันทร์ได้อย่างแม่นยำ</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+      <!-- ==================== 7. แบบทดสอบวัดความรู้ (Interactive Quiz) ==================== -->
+    <section id="quiz" class="py-20 sm:py-24 border-t border-slate-800/70">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-10">
+          <span
+            class="text-xs font-display tracking-widest uppercase text-sky-400"
+            >KNOWLEDGE CHECK</span
+          >
+          <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2 mb-3">
+            แบบทดสอบวัดความรู้ Apollo 11
+          </h2>
+          <p class="text-slate-400 text-sm sm:text-base">
+            ทดสอบความเข้าใจ 5 ข้อ
+            พร้อมตรวจคำตอบและคำอธิบายเฉลยทันทีเพื่อรับยศนักบินอวกาศของคุณ
+          </p>
+        </div>
+
+        <div
+          class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-700/70"
+        >
+          <!-- หน้าทำแบบทดสอบ -->
+          <div id="quiz-container">
+            <!-- แถบสถานะข้อสอบ -->
+            <div
+              class="flex items-center justify-between text-xs sm:text-sm text-slate-400 mb-3"
+            >
+              <span id="quiz-progress-text" class="font-semibold text-sky-300"
+                >ข้อที่ 1 จาก 5</span
+              >
+              <span id="quiz-score-badge" class="font-display text-amber-400"
+                >คะแนน: 0</span
+              >
+            </div>
+            <div
+              class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-6"
+            >
+              <div
+                id="quiz-progress-bar"
+                class="h-full bg-gradient-to-r from-sky-400 to-amber-400 transition-all duration-300"
+                style="width: 20%"
+              ></div>
+            </div>
+
+            <!-- คำถาม -->
+            <h3
+              id="quiz-question"
+              class="text-lg sm:text-xl font-bold text-white mb-5 leading-snug"
+            ></h3>
+
+            <!-- ตัวเลือกคำตอบ -->
+            <div id="quiz-options" class="space-y-3 mb-6">
+              <!-- สร้างด้วย JS -->
+            </div>
+
+            <!-- กล่องคำอธิบายเฉลย (ซ่อนไว้จนกว่าจะตอบ) -->
+            <div
+              id="quiz-feedback"
+              class="hidden rounded-2xl p-4 mb-6 text-sm leading-relaxed"
+            >
+              <div id="quiz-feedback-title" class="font-bold mb-1"></div>
+              <p id="quiz-feedback-desc" class="text-slate-200"></p>
+            </div>
+
+            <!-- ปุ่มไปข้อถัดไป -->
+            <div class="flex justify-end">
+              <button
+                id="quiz-next-btn"
+                type="button"
+                class="hidden px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition"
+              >
+                ข้อถัดไป →
+              </button>
+            </div>
+          </div>
+
+          <!-- หน้าสรุปผลคะแนนและยศอวกาศ -->
+          <div id="quiz-result" class="hidden text-center py-4">
+            <div
+              id="result-badge-svg"
+              class="w-24 h-24 mx-auto mb-4 flex items-center justify-center"
+            ></div>
+            <div
+              class="text-xs font-display tracking-widest uppercase text-amber-400 mb-1"
+            >
+              MISSION DEBRIEFING
+            </div>
+            <h3
+              id="result-rank"
+              class="text-2xl sm:text-3xl font-bold text-white mb-2"
+            ></h3>
+            <p
+              id="result-score-text"
+              class="text-lg text-sky-300 font-semibold mb-3"
+            ></p>
+            <p
+              id="result-message"
+              class="text-sm sm:text-base text-slate-300 max-w-md mx-auto mb-8"
+            ></p>
+
+            <button
+              id="quiz-restart-btn"
+              type="button"
+              class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-semibold text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition"
+            >
+              ทำแบบทดสอบใหม่อีกครั้ง
+            </button>
+            <div class="mt-6 pt-6 border-t border-slate-800">
+              <p class="text-sm text-slate-400 mb-3">ช่วยบอกความคิดเห็นเกี่ยวกับสื่อการเรียนรู้นี้หน่อยนะ</p>
+              <a href="https://forms.gle/KEZoXn5eWzDtRV8c9" target="_blank" rel="noopener" class="inline-block px-6 py-3 rounded-xl bg-slate-800 border border-sky-400/40 text-sky-300 hover:bg-slate-700 hover:border-sky-400 font-medium text-sm transition">📝 ทำแบบประเมินความคิดเห็น</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ส่วนท้ายเว็บไซต์ (Footer) ==================== -->
+    <footer class="border-t border-slate-800/80 bg-space-950 py-10">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left"
+      >
+        <div>
+          <div class="font-display font-bold text-white tracking-wider">
+            APOLLO <span class="text-amber-400">11</span> LEARNING LAB
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            สื่อการเรียนรู้อวกาศแบบอินเทอร์แอกทีฟ •
+            ข้อมูลอ้างอิงจากประวัติศาสตร์ภารกิจ NASA Apollo 11 (1969)<br />
+            <a href="https://forms.gle/KEZoXn5eWzDtRV8c9" target="_blank" rel="noopener" class="inline-block mt-2 text-sky-300 hover:text-amber-400 underline underline-offset-2">📝 ทำแบบประเมินความคิดเห็น</a>
+          </p>
+        </div>
+        <a
+          href="#hero"
+          class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 hover:text-amber-400 hover:border-amber-400/40 transition"
+        >
+          กลับขึ้นด้านบน ↑
+        </a>
+      </div>
+    </footer>
+
+    <!-- ==================== JavaScript สำหรับทุกฟีเจอร์อินเทอร์แอกทีฟ ==================== -->
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        /* --------------------------------------------------------
+           1. สร้างพื้นหลังหมู่ดาวระยิบระยับ (Starfield)
+        -------------------------------------------------------- */
+        try {
+          const starfield = document.getElementById('starfield');
+          const starCount = 85;
+          const fragment = document.createDocumentFragment();
+          for (let i = 0; i < starCount; i++) {
+            const star = document.createElement('span');
+            star.className = 'star';
+            const size = Math.random() * 2.4 + 1;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            star.style.setProperty('--duration', `${(Math.random() * 3 + 2).toFixed(1)}s`);
+            star.style.setProperty('--delay', `${(Math.random() * 3).toFixed(1)}s`);
+            fragment.appendChild(star);
+          }
+          starfield.appendChild(fragment);
+        } catch (err) {
+          console.error('Starfield initialization error:', err);
+        }
+
+        /* --------------------------------------------------------
+           2. แถบความคืบหน้าการเลื่อนหน้าเว็บ & เมนูมือถือ
+        -------------------------------------------------------- */
+        const scrollProgress = document.getElementById('scroll-progress');
+        window.addEventListener('scroll', () => {
+          const scrollTop = window.scrollY;
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+          scrollProgress.style.width = `${pct}%`;
+        });
+
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const iconOpen = document.getElementById('menu-icon-open');
+        const iconClose = document.getElementById('menu-icon-close');
+
+        const toggleMobileMenu = (forceClose = false) => {
+          const isHidden = mobileMenu.classList.contains('hidden');
+          if (forceClose || !isHidden) {
+            mobileMenu.classList.add('hidden');
+            iconOpen.classList.remove('hidden');
+            iconClose.classList.add('hidden');
+          } else {
+            mobileMenu.classList.remove('hidden');
+            iconOpen.classList.add('hidden');
+            iconClose.classList.remove('hidden');
+          }
+        };
+
+        mobileMenuBtn.addEventListener('click', () => toggleMobileMenu());
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => toggleMobileMenu(true));
+        });
+
+        /* --------------------------------------------------------
+           3. ไทม์ไลน์ภารกิจแบบอินเทอร์แอกทีฟ (7 ขั้นตอน)
+        -------------------------------------------------------- */
+        const timelineData = [
+          {
+            shortTitle: 'ปล่อยจรวด',
+            badge: 'ขั้นตอนที่ 1 • Launch',
+            date: '16 กรกฎาคม 1969 (09:32 น. EDT)',
+            met: 'T+ 00:00:00',
+            title: 'ปล่อยจรวด Saturn V ที่ศูนย์อวกาศเคนเนดี',
+            desc: 'จรวด Saturn V ที่ทรงพลังที่สุดในประวัติศาสตร์ทะยานขึ้นจากฐานปล่อย LC-39A รัฐฟลอริดา ท่ามกลางสายตาผู้ชมนับล้านริมชายฝั่ง เครื่องยนต์ F-1 ทั้ง 5 เครื่องสร้างแรงขับมหาศาลพาลูกเรือทั้ง 3 นายขึ้นสู่วงโคจรรอบโลกภายในเวลาเพียง 12 นาที',
+            highlightLabel: 'สถิติความเร็วหลุดพ้น',
+            highlightText: 'หลังโคจรรอบโลก 1.5 รอบ ท่อนที่ 3 จุดระเบิดอีกครั้ง (TLI) ส่งยานพุ่งสู่ดวงจันทร์ด้วยความเร็วกว่า 39,000 กม./ชม.',
+            svg: `
+              <svg viewBox="0 0 160 160" class="w-full h-full">
+                <circle cx="80" cy="80" r="68" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+                <path d="M80 26 L68 58 L92 58 Z" fill="#F8FAFC"/>
+                <rect x="68" y="58" width="24" height="44" fill="#E2E8F0"/>
+                <rect x="68" y="84" width="12" height="18" fill="#0F172A"/>
+                <polygon points="68,94 56,110 68,104" fill="#64748B"/>
+                <polygon points="92,94 104,110 92,104" fill="#64748B"/>
+                <path d="M72 104 Q80 140 88 104 Z" fill="#F59E0B"/>
+                <path d="M75 104 Q80 128 85 104 Z" fill="#FEF08A"/>
+              </svg>`
+          },
+          {
+            shortTitle: 'เข้าวงโคจร',
+            badge: 'ขั้นตอนที่ 2 • Lunar Orbit',
+            date: '19 กรกฎาคม 1969',
+            met: 'T+ 75:49:50',
+            title: 'การเข้าสู่วงโคจรของดวงจันทร์ (LOI)',
+            desc: 'หลังเดินทางฝ่าห้วงอวกาศนาน 3 วัน ยาน Apollo 11 เดินทางมาถึงด้านไกลของดวงจันทร์และจุดเครื่องยนต์เบรกเป็นเวลา 6 นาที เพื่อลดความเร็วให้แรงโน้มถ่วงของดวงจันทร์ดึงยานเข้าสู่วงโคจรได้สำเร็จ',
+            highlightLabel: 'ภารกิจสำคัญในวงโคจร',
+            highlightText: 'นักบินอวกาศตรวจสอบระบบยานลงจอด Eagle และมองเห็นพื้นผิวดวงจันทร์ระยะใกล้เป็นครั้งแรก',
+            svg: `
+              <svg viewBox="0 0 160 160" class="w-full h-full">
+                <circle cx="80" cy="80" r="68" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+                <ellipse cx="80" cy="80" rx="58" ry="26" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="5 5" transform="rotate(-20 80 80)"/>
+                <circle cx="80" cy="80" r="28" fill="#94A3B8"/>
+                <circle cx="72" cy="74" r="6" fill="#64748B"/>
+                <circle cx="90" cy="88" r="8" fill="#64748B"/>
+                <circle cx="128" cy="60" r="5" fill="#F59E0B"/>
+              </svg>`
+          },
+          {
+            shortTitle: 'ยานลงจอด',
+            badge: 'ขั้นตอนที่ 3 • Touchdown',
+            date: '20 กรกฎาคม 1969 (16:17 น. EDT)',
+            met: 'T+ 102:45:40',
+            title: 'ยาน Eagle ลงจอดที่ทะเลแห่งความสงบ',
+            desc: 'นีล อาร์มสตรอง และบัซซ์ อัลดริน แยกยาน Eagle ออกจากยาน Columbia เพื่อลงจอด ระหว่างลดระดับเกิดสัญญาณเตือนคอมพิวเตอร์ (1202) และพบพื้นที่เต็มไปด้วยโขดหิน อาร์มสตรองจึงควบคุมยานด้วยมือจนลงจอดบนพื้นราบได้สำเร็จขณะเชื้อเพลิงเหลือไม่ถึง 30 วินาที',
+            highlightLabel: 'คำประกาศก้องโลก',
+            highlightText: '"Houston, Tranquility Base here. The Eagle has landed." (ฮิวสตัน ที่นี่ฐานแห่งความสงบ ยานอีเกิลลงจอดแล้ว)',
+            svg: `
+              <svg viewBox="0 0 160 160" class="w-full h-full">
+                <circle cx="80" cy="80" r="68" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+                <path d="M22 116 Q80 104 138 116 L138 148 L22 148 Z" fill="#475569"/>
+                <rect x="64" y="62" width="32" height="22" rx="4" fill="#CBD5E1"/>
+                <rect x="60" y="84" width="40" height="16" rx="2" fill="#F59E0B"/>
+                <line x1="64" y1="100" x2="50" y2="114" stroke="#E2E8F0" stroke-width="3"/>
+                <line x1="96" y1="100" x2="110" y2="114" stroke="#E2E8F0" stroke-width="3"/>
+                <line x1="46" y1="114" x2="56" y2="114" stroke="#F59E0B" stroke-width="3"/>
+                <line x1="104" y1="114" x2="114" y2="114" stroke="#F59E0B" stroke-width="3"/>
+              </svg>`
+          },
+          {
+            shortTitle: 'ก้าวแรก',
+            badge: 'ขั้นตอนที่ 4 • First Step',
+            date: '20 กรกฎาคม 1969 (22:56 น. EDT)',
+            met: 'T+ 109:24:15',
+            title: 'ก้าวแรกของนีล อาร์มสตรอง บนดวงจันทร์',
+            desc: 'หลังลงจอดได้กว่า 6 ชั่วโมง นีล อาร์มสตรอง ค่อยๆ ไต่บันไดลงมาจากยาน Eagle และประทับรอยเท้าซ้ายลงบนฝุ่นละเอียดสีเทาของดวงจันทร์ โดยมีกล้องโทรทัศน์ถ่ายทอดสดภาพขาวดำส่งตรงถึงผู้ชมประมาณ 650 ล้านคนทั่วโลก',
+            highlightLabel: 'คำกล่าวประวัติศาสตร์',
+            highlightText: '"That\'s one small step for [a] man, one giant leap for mankind."',
+            svg: `
+              <svg viewBox="0 0 160 160" class="w-full h-full">
+                <circle cx="80" cy="80" r="68" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+                <ellipse cx="80" cy="82" rx="34" ry="48" fill="#334155" stroke="#64748B" stroke-width="2"/>
+                <line x1="56" y1="54" x2="104" y2="54" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+                <line x1="52" y1="68" x2="108" y2="68" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+                <line x1="52" y1="82" x2="108" y2="82" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+                <line x1="55" y1="96" x2="105" y2="96" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+                <line x1="60" y1="110" x2="100" y2="110" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+              </svg>`
+          },
+          {
+            shortTitle: 'เก็บหินดวงจันทร์',
+            badge: 'ขั้นตอนที่ 5 • Lunar EVA',
+            date: '21 กรกฎาคม 1969',
+            met: 'T+ 110:00:00',
+            title: 'ปฏิบัติภารกิจวิทยาศาสตร์และเก็บตัวอย่างหิน',
+            desc: 'อาร์มสตรองและอัลดรินปฏิบัติภารกิจนอกยานนาน 2 ชั่วโมง 31 นาที พวกเขาปักธงชาติสหรัฐฯ ติดตั้งแผ่นสะท้อนเลเซอร์สำหรับวัดระยะทางโลก-ดวงจันทร์ เครื่องวัดแผ่นดินไหวบนดวงจันทร์ และเก็บตัวอย่างหิน-ดินรวม 21.5 กิโลกรัมกลับมาศึกษา',
+            highlightLabel: 'มรดกทางวิทยาศาสตร์',
+            highlightText: 'แผ่นสะท้อนเลเซอร์ที่ติดตั้งไว้ยังคงใช้งานได้จนถึงปัจจุบัน ช่วยให้วัดได้ว่าดวงจันทร์กำลังถอยห่างจากโลกปีละ 3.8 ซม.',
+            svg: `
+              <svg viewBox="0 0 160 160" class="w-full h-full">
+                <circle cx="80" cy="80" r="68" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+                <path d="M22 118 Q80 108 138 118 L138 148 L22 148 Z" fill="#475569"/>
+                <line x1="58" y1="48" x2="58" y2="116" stroke="#E2E8F0" stroke-width="3"/>
+                <line x1="58" y1="48" x2="102" y2="48" stroke="#E2E8F0" stroke-width="2"/>
+                <rect x="58" y="49" width="42" height="24" fill="#38BDF8" opacity="0.85"/>
+                <rect x="58" y="49" width="18" height="12" fill="#1D4ED8"/>
+                <polygon points="104,116 114,102 126,116" fill="#94A3B8"/>
+                <polygon points="94,116 102,107 110,116" fill="#CBD5E1"/>
+              </svg>`
+          },
+          {
+            shortTitle: 'เชื่อมต่อยาน',
+            badge: 'ขั้นตอนที่ 6 • Liftoff & Docking',
+            date: '21 กรกฎาคม 1969',
+            met: 'T+ 124:22:00',
+            title: 'ทะยานขึ้นจากดวงจันทร์และเชื่อมต่อกับ Columbia',
+            desc: 'หลังพักผ่อนบนพื้นผิวดวงจันทร์ รวมเวลาอยู่บนดวงจันทร์ทั้งสิ้น 21 ชั่วโมง 36 นาที ส่วนทะยานขึ้น (Ascent Stage) ของยาน Eagle ก็จุดเครื่องยนต์พุ่งขึ้นสู่วงโคจรเพื่อเชื่อมต่อกับยานบังคับการ Columbia ที่มีไมเคิล คอลลินส์รออยู่',
+            highlightLabel: 'นาทีแห่งความโล่งใจ',
+            highlightText: 'ทั้ง 3 นายย้ายตัวอย่างหินดวงจันทร์กลับเข้าสู่ยาน Columbia และจุดเครื่องยนต์เดินทางมุ่งหน้ากลับสู่โลก',
+            svg: `
+              <svg viewBox="0 0 160 160" class="w-full h-full">
+                <circle cx="80" cy="80" r="68" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+                <rect x="34" y="68" width="32" height="24" rx="3" fill="#CBD5E1"/>
+                <polygon points="66,68 82,80 66,92" fill="#38BDF8"/>
+                <polygon points="94,68 78,80 94,92" fill="#F59E0B"/>
+                <rect x="94" y="68" width="28" height="24" rx="4" fill="#FBBF24"/>
+                <circle cx="80" cy="80" r="5" fill="#FFFFFF" opacity="0.8"/>
+              </svg>`
+          },
+          {
+            shortTitle: 'กลับสู่โลก',
+            badge: 'ขั้นตอนที่ 7 • Splashdown',
+            date: '24 กรกฎาคม 1969 (12:50 น. EDT)',
+            met: 'T+ 195:18:35',
+            title: 'เดินทางกลับสู่โลกอย่างปลอดภัยในมหาสมุทรแปซิฟิก',
+            desc: 'ยานบังคับการ Columbia ฝ่าชั้นบรรยากาศโลกด้วยความร้อนกว่า 2,700 องศาเซลเซียส ก่อนกางร่มชูชีพขนาดใหญ่ 3 ร่มชะลอความเร็วและลงจอดกลางมหาสมุทรแปซิฟิกอย่างปลอดภัย โดยมีเรือบรรทุกเครื่องบิน USS Hornet รอรับลูกเรือทั้ง 3 นาย',
+            highlightLabel: 'ภารกิจสำเร็จสมบูรณ์',
+            highlightText: 'เป็นไปตามคำมั่นสัญญาของประธานาธิบดีจอห์น เอฟ. เคนเนดี ที่ประกาศไว้ว่าจะส่งมนุษย์ไปดวงจันทร์และพากลับโลกอย่างปลอดภัยภายในทศวรรษ 1960',
+            svg: `
+              <svg viewBox="0 0 160 160" class="w-full h-full">
+                <circle cx="80" cy="80" r="68" fill="#0F172A" stroke="#1E293B" stroke-width="2"/>
+                <path d="M48 64 Q80 28 112 64 Z" fill="#F59E0B"/>
+                <line x1="54" y1="64" x2="76" y2="96" stroke="#CBD5E1" stroke-width="1.5"/>
+                <line x1="80" y1="64" x2="80" y2="96" stroke="#CBD5E1" stroke-width="1.5"/>
+                <line x1="106" y1="64" x2="84" y2="96" stroke="#CBD5E1" stroke-width="1.5"/>
+                <polygon points="80,90 66,112 94,112" fill="#E2E8F0"/>
+                <path d="M22 118 Q50 110 80 118 T138 118 L138 148 L22 148 Z" fill="#0284C7" opacity="0.8"/>
+              </svg>`
+          }
+        ];
+
+        let currentTimelineIdx = 0;
+        const stepsContainer = document.getElementById('timeline-steps');
+        const tlSvg = document.getElementById('timeline-svg-container');
+        const tlMet = document.getElementById('timeline-met');
+        const tlBadge = document.getElementById('timeline-badge');
+        const tlDate = document.getElementById('timeline-date');
+        const tlTitle = document.getElementById('timeline-title');
+        const tlDesc = document.getElementById('timeline-desc');
+        const tlHighlightLabel = document.getElementById('timeline-highlight-label');
+        const tlHighlightText = document.getElementById('timeline-highlight-text');
+        const tlCounter = document.getElementById('timeline-counter');
+        const tlPrevBtn = document.getElementById('timeline-prev');
+        const tlNextBtn = document.getElementById('timeline-next');
+
+        const renderTimeline = (index) => {
+          currentTimelineIdx = index;
+          const item = timelineData[index];
+
+          tlSvg.innerHTML = item.svg;
+          tlMet.textContent = `MET ${item.met}`;
+          tlBadge.textContent = item.badge;
+          tlDate.textContent = item.date;
+          tlTitle.textContent = item.title;
+          tlDesc.textContent = item.desc;
+          tlHighlightLabel.textContent = item.highlightLabel;
+          tlHighlightText.textContent = item.highlightText;
+          tlCounter.textContent = `${index + 1} / ${timelineData.length}`;
+
+          tlPrevBtn.disabled = index === 0;
+          tlNextBtn.disabled = index === timelineData.length - 1;
+
+          // อัปเดตสถานะปุ่มเลือกขั้นตอน
+          stepsContainer.querySelectorAll('button').forEach((btn, i) => {
+            if (i === index) {
+              btn.className = 'p-3 rounded-2xl text-left border transition bg-amber-500/20 border-amber-400 text-white shadow-lg shadow-amber-500/10';
+            } else {
+              btn.className = 'p-3 rounded-2xl text-left border transition bg-slate-900/70 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-slate-200';
+            }
+          });
+        };
+
+        // สร้างปุ่มทั้ง 7 ขั้นตอน
+        timelineData.forEach((step, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.innerHTML = `
+            <div class="font-display text-[10px] text-amber-400 mb-0.5">STEP 0${idx + 1}</div>
+            <div class="text-xs sm:text-sm font-semibold truncate">${step.shortTitle}</div>
+          `;
+          btn.addEventListener('click', () => renderTimeline(idx));
+          stepsContainer.appendChild(btn);
+        });
+
+        tlPrevBtn.addEventListener('click', () => {
+          if (currentTimelineIdx > 0) renderTimeline(currentTimelineIdx - 1);
+        });
+        tlNextBtn.addEventListener('click', () => {
+          if (currentTimelineIdx < timelineData.length - 1) renderTimeline(currentTimelineIdx + 1);
+        });
+
+        renderTimeline(0);
+
+        /* --------------------------------------------------------
+           4. สำรวจโครงสร้างยานอวกาศ (Spacecraft Explorer)
+        -------------------------------------------------------- */
+        const spacecraftData = {
+          s1: {
+            tabLabel: 'Saturn V: ท่อนที่ 1',
+            subtitle: 'FIRST STAGE (S-IC) • พลังขับเคลื่อนมหาศาล',
+            title: 'จรวดท่อนที่ 1 (S-IC)',
+            desc: 'เป็นส่วนฐานที่มีขนาดใหญ่และทรงพลังที่สุดของจรวด Saturn V ติดตั้งเครื่องยนต์ F-1 จำนวน 5 เครื่อง เพื่อสร้างแรงขับมหาศาลยกจรวดหนักเกือบ 3,000 ตันให้พ้นจากแรงดึงดูดโลก',
+            specs: [
+              { label: 'เครื่องยนต์', value: 'F-1 จำนวน 5 เครื่อง' },
+              { label: 'แรงขับสูงสุด', value: '34.5 ล้านนิวตัน' },
+              { label: 'เชื้อเพลิง', value: 'น้ำมันก๊าด RP-1 + ออกซิเจนเหลว' },
+              { label: 'ระยะเวลาทำงาน', value: 'ประมาณ 2 นาที 41 วินาที' }
+            ],
+            role: 'ผลักดันจรวดทั้งหมดขึ้นสู่ระดับความสูงประมาณ 67 กิโลเมตร ด้วยความเร็วกว่า 9,900 กม./ชม. ก่อนสลัดทิ้งลงสู่มหาสมุทรแอตแลนติก'
+          },
+          s2: {
+            tabLabel: 'Saturn V: ท่อนที่ 2',
+            subtitle: 'SECOND STAGE (S-II) • ทะยานสู่ขอบอวกาศ',
+            title: 'จรวดท่อนที่ 2 (S-II)',
+            desc: 'รับช่วงต่อจากท่อนที่ 1 เพื่อพายานอวกาศทะลุผ่านชั้นบรรยากาศส่วนบนเข้าสู่อวกาศ ใช้เชื้อเพลิงไฮโดรเจนเหลวที่ให้พลังงานสูงและน้ำหนักเบา',
+            specs: [
+              { label: 'เครื่องยนต์', value: 'J-2 จำนวน 5 เครื่อง' },
+              { label: 'แรงขับสูงสุด', value: '5.1 ล้านนิวตัน' },
+              { label: 'เชื้อเพลิง', value: 'ไฮโดรเจนเหลว + ออกซิเจนเหลว' },
+              { label: 'ระยะเวลาทำงาน', value: 'ประมาณ 6 นาที' }
+            ],
+            role: 'เร่งความเร็วยานจนถึงระดับความสูง 176 กิโลเมตร และความเร็วเกือบ 25,000 กม./ชม. เพื่อเตรียมพร้อมเข้าสู่วงโคจรรอบโลก'
+          },
+          s4b: {
+            tabLabel: 'Saturn V: ท่อนที่ 3',
+            subtitle: 'THIRD STAGE (S-IVB) • ประตูสู่ดวงจันทร์',
+            title: 'จรวดท่อนที่ 3 (S-IVB)',
+            desc: 'เป็นจรวดท่อนสุดท้ายที่ออกแบบให้สามารถจุดระเบิดเครื่องยนต์กลางอวกาศได้ถึง 2 ครั้ง เพื่อให้ยานทั้งเข้าสู่วงโคจรโลกและดีดตัวมุ่งหน้าสู่ดวงจันทร์',
+            specs: [
+              { label: 'เครื่องยนต์', value: 'J-2 จำนวน 1 เครื่อง' },
+              { label: 'แรงขับสูงสุด', value: '1.0 ล้านนิวตัน' },
+              { label: 'การจุดระเบิดครั้งที่ 1', value: 'เข้าสู่วงโคจรรอบโลก' },
+              { label: 'การจุดระเบิดครั้งที่ 2', value: 'เร่งความเร็วสู่ดวงจันทร์ (TLI)' }
+            ],
+            role: 'ทำหน้าที่ส่งยาน Columbia และ Eagle หลุดพ้นจากวงโคจรโลกเข้าสู่เส้นทางมุ่งหน้าสู่ดวงจันทร์ด้วยความเร็ว ~39,000 กม./ชม.'
+          },
+          csm: {
+            tabLabel: 'ยานบังคับการ Columbia',
+            subtitle: 'COMMAND & SERVICE MODULE (CSM-107)',
+            title: 'ยานบังคับการและบริการ Columbia',
+            desc: 'ประกอบด้วย 2 ส่วนคือ โมดูลบังคับการ (รูปกรวย) ซึ่งเป็นห้องควบคุมและที่พักของนักบินอวกาศทั้ง 3 นาย พร้อมแผ่นกันความร้อน และโมดูลบริการที่เก็บเครื่องยนต์หลัก ไฟฟ้า น้ำ และออกซิเจน',
+            specs: [
+              { label: 'พื้นที่ภายในห้องนักบิน', value: 'ประมาณ 6 ลูกบาศก์เมตร' },
+              { label: 'ความทนทานความร้อน', value: 'สูงถึง 2,760 °C เมื่อกลับโลก' },
+              { label: 'นักบินประจำยาน', value: 'ไมเคิล คอลลินส์ (โคจรรอดวงจันทร์)' },
+              { label: 'น้ำหนักรวม', value: 'ประมาณ 28,800 กิโลกรัม' }
+            ],
+            role: 'เป็นยานแม่และบ้านกลางอวกาศตลอด 8 วัน และเป็นชิ้นส่วนเดียวของจรวด Saturn V ที่เดินทางกลับลงจอดบนพื้นโลกอย่างปลอดภัย'
+          },
+          lm: {
+            tabLabel: 'ยานลงจอด Eagle',
+            subtitle: 'LUNAR MODULE (LM-5) • ยานสุญญากาศลำแรก',
+            title: 'ยานลงจอดดวงจันทร์ Eagle',
+            desc: 'เป็นยานอวกาศลำแรกของมนุษยชาติที่ออกแบบมาเพื่อบินในสุญญากาศเท่านั้น จึงไม่จำเป็นต้องมีรูปทรงลู่ลม โครงสร้างบางมากเพื่อประหยัดน้ำหนัก แบ่งเป็นท่อนลงจอดและท่อนทะยานขึ้น',
+            specs: [
+              { label: 'โครงสร้าง 2 ท่อน', value: 'Descent Stage & Ascent Stage' },
+              { label: 'น้ำหนักเมื่อเติมเชื้อเพลิง', value: '15,200 กิโลกรัม' },
+              { label: 'นักบินที่ลงจอด', value: 'อาร์มสตรอง & อัลดริน' },
+              { label: 'สถานที่ลงจอด', value: 'ทะเลแห่งความสงบ (Sea of Tranquility)' }
+            ],
+            role: 'พานักบินอวกาศ 2 นายลงแตะพื้นผิวดวงจันทร์ เป็นฐานที่พักบนดวงจันทร์ และส่งนักบินกลับขึ้นไปเชื่อมต่อกับยาน Columbia ในวงโคจร'
+          }
+        };
+
+        const scTabsContainer = document.getElementById('spacecraft-tabs');
+        const scSubtitle = document.getElementById('sc-subtitle');
+        const scTitle = document.getElementById('sc-title');
+        const scDesc = document.getElementById('sc-desc');
+        const scSpecs = document.getElementById('sc-specs');
+        const scRole = document.getElementById('sc-role');
+
+        const selectSpacecraftPart = (partKey) => {
+          const data = spacecraftData[partKey];
+          if (!data) return;
+
+          scSubtitle.textContent = data.subtitle;
+          scTitle.textContent = data.title;
+          scDesc.textContent = data.desc;
+          scRole.textContent = data.role;
+
+          scSpecs.innerHTML = data.specs
+            .map(
+              (s) => `
+            <div class="rounded-2xl bg-space-950/75 border border-slate-800 p-3.5">
+              <div class="text-xs text-slate-400 mb-0.5">${s.label}</div>
+              <div class="text-sm font-semibold text-white">${s.value}</div>
+            </div>`
+            )
+            .join('');
+
+          // อัปเดตสถานะแท็บ
+          scTabsContainer.querySelectorAll('button').forEach((btn) => {
+            const isSelected = btn.dataset.part === partKey;
+            btn.className = isSelected
+              ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20 transition'
+              : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-900 border border-slate-700 text-slate-300 hover:border-sky-400/50 hover:text-white transition';
+          });
+
+          // อัปเดตไฮไลต์บน SVG
+          document.querySelectorAll('.rocket-part').forEach((el) => {
+            if (el.dataset.part === partKey) {
+              el.classList.add('active-part');
+            } else {
+              el.classList.remove('active-part');
+            }
+          });
+        };
+
+        Object.keys(spacecraftData).forEach((key) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.part = key;
+          btn.textContent = spacecraftData[key].tabLabel;
+          btn.addEventListener('click', () => selectSpacecraftPart(key));
+          scTabsContainer.appendChild(btn);
+        });
+
+        document.querySelectorAll('.rocket-part').forEach((el) => {
+          el.addEventListener('click', () => selectSpacecraftPart(el.dataset.part));
+        });
+
+        selectSpacecraftPart('lm');
+
+        /* --------------------------------------------------------
+        <!-- ==================== JavaScript สำหรับทุกฟีเจอร์อินเทอร์แอกทีฟ ==================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      /* --------------------------------------------------------
+         5. มุมทดลองวิทย์: เครื่องคำนวณน้ำหนักและจำลองการกระโดด (ฟิสิกส์จริง)
+      -------------------------------------------------------- */
+      const weightInput = document.getElementById('earth-weight-input');
+      const weightSlider = document.getElementById('earth-weight-slider');
+      const spacesuitCheckbox = document.getElementById('spacesuit-checkbox');
+
+      const earthWeightOutput = document.getElementById('earth-weight-output');
+      const moonWeightOutput = document.getElementById('moon-weight-output');
+
+      const simEarthWeight = document.getElementById('sim-earth-weight');
+      const simEarthHeight = document.getElementById('sim-earth-height');
+      const simEarthTime = document.getElementById('sim-earth-time');
+
+      const simMoonWeight = document.getElementById('sim-moon-weight');
+      const simMoonHeight = document.getElementById('sim-moon-height');
+      const simMoonTime = document.getElementById('sim-moon-time');
+
+      const earthPeakLine = document.getElementById('earth-peak-line');
+      const earthPeakLabel = document.getElementById('earth-peak-label');
+      const moonPeakLine = document.getElementById('moon-peak-line');
+      const moonPeakLabel = document.getElementById('moon-peak-label');
+
+      const jumpSimBtn = document.getElementById('jump-sim-btn');
+      const astroEarth = document.getElementById('astronaut-earth');
+      const astroMoon = document.getElementById('astronaut-moon');
+      const earthLiveHeight = document.getElementById('earth-live-height');
+      const moonLiveHeight = document.getElementById('moon-live-height');
+
+      // ค่าคงที่ทางฟิสิกส์ (อ้างอิงที่ 60 กก. โลกกระโดดสูง 0.50 ม. => E = 60 * 9.81 * 0.50 = 294.3 จูล)
+      const G_EARTH = 9.81;
+      const G_MOON = 1.62;
+      const PUSH_ENERGY = 60 * G_EARTH * 0.50; // 294.3 J
+      const SUIT_WEIGHT = 81; // ชุดอวกาศ A7L (+81 กก.)
+      const MAX_VISUAL_METERS = 9.2; // สเกลอ้างอิงสูงสุด (20 กก. บนดวงจันทร์ ≈ 9.08 ม.)
+      const MAX_JUMP_PX = 152; // ระยะกระโดดสูงสุดเป็นพิกเซลภายในกล่อง
+      const FLOOR_OFFSET_PX = 24; // ระยะจากขอบล่างถึงเท้าของนักบินอวกาศ
+
+      let currentPhysics = {
+        totalMass: 60,
+        earthWeight: 60,
+        moonWeight: 9.9,
+        earthHeight: 0.50,
+        moonHeight: 3.03,
+        earthTime: 0.64,
+        moonTime: 3.87,
+        earthPx: 8,
+        moonPx: 50
+      };
+
+      let jumpAnimFrame = null;
+
+      const stopJumpAnimation = () => {
+        if (jumpAnimFrame) {
+          cancelAnimationFrame(jumpAnimFrame);
+          jumpAnimFrame = null;
+        }
+        astroEarth.style.transform = 'translateY(0px)';
+        astroMoon.style.transform = 'translateY(0px)';
+        earthLiveHeight.style.opacity = '0';
+        moonLiveHeight.style.opacity = '0';
+      };
+
+      const metersToPixels = (meters) => {
+        const px = (meters / MAX_VISUAL_METERS) * MAX_JUMP_PX;
+        return Math.min(MAX_JUMP_PX, Math.max(4, px));
+      };
+
+      const updateGravityCalc = (rawVal) => {
+        stopJumpAnimation();
+
+        let baseKg = parseFloat(rawVal);
+        if (isNaN(baseKg)) baseKg = 60;
+        baseKg = Math.min(150, Math.max(20, baseKg));
+
+        const totalMass = baseKg + (spacesuitCheckbox.checked ? SUIT_WEIGHT : 0);
+        const moonKg = totalMass * (G_MOON / G_EARTH);
+
+        // คำนวณความสูง h = E / (m * g) และเวลาลอยตัว T = 2 * sqrt(2h / g)
+        const hEarth = PUSH_ENERGY / (totalMass * G_EARTH);
+        const hMoon = PUSH_ENERGY / (totalMass * G_MOON);
+        const tEarth = 2 * Math.sqrt((2 * hEarth) / G_EARTH);
+        const tMoon = 2 * Math.sqrt((2 * hMoon) / G_MOON);
+
+        const earthPx = metersToPixels(hEarth);
+        const moonPx = metersToPixels(hMoon);
+
+        currentPhysics = {
+          totalMass,
+          earthWeight: totalMass,
+          moonWeight: moonKg,
+          earthHeight: hEarth,
+          moonHeight: hMoon,
+          earthTime: tEarth,
+          moonTime: tMoon,
+          earthPx,
+          moonPx
+        };
+
+        // อัปเดตตัวเลขฝั่งซ้าย
+        earthWeightOutput.textContent = totalMass.toFixed(1);
+        moonWeightOutput.textContent = moonKg.toFixed(1);
+
+        // อัปเดตป้ายสถิติฝั่งขวา
+        simEarthWeight.textContent = `${totalMass.toFixed(1)} กก.`;
+        simEarthHeight.textContent = `${hEarth.toFixed(2)} ม.`;
+        simEarthTime.textContent = `${tEarth.toFixed(2)} วิ.`;
+
+        simMoonWeight.textContent = `${moonKg.toFixed(1)} กก.`;
+        simMoonHeight.textContent = `${hMoon.toFixed(2)} ม.`;
+        simMoonTime.textContent = `${tMoon.toFixed(2)} วิ.`;
+
+        // อัปเดตเส้นระดับความสูงสูงสุด (Peak Marker)
+        earthPeakLine.style.bottom = `${FLOOR_OFFSET_PX + earthPx + 48}px`;
+        earthPeakLabel.textContent = `สูงสุด ${hEarth.toFixed(2)} ม.`;
+
+        moonPeakLine.style.bottom = `${FLOOR_OFFSET_PX + moonPx + 48}px`;
+        moonPeakLabel.textContent = `สูงสุด ${hMoon.toFixed(2)} ม.`;
+      };
+
+      weightInput.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (!isNaN(val)) {
+          weightSlider.value = Math.min(150, Math.max(20, val));
+          updateGravityCalc(val);
+        }
+      });
+
+      weightInput.addEventListener('blur', (e) => {
+        let val = parseFloat(e.target.value);
+        if (isNaN(val) || val < 20) val = 20;
+        if (val > 150) val = 150;
+        weightInput.value = val;
+        weightSlider.value = val;
+        updateGravityCalc(val);
+      });
+
+      weightSlider.addEventListener('input', (e) => {
+        weightInput.value = e.target.value;
+        updateGravityCalc(e.target.value);
+      });
+
+      spacesuitCheckbox.addEventListener('change', () => {
+        updateGravityCalc(weightInput.value);
+      });
+
+      // แอนิเมชันกระโดดวิถีพาราโบลาจริงด้วย requestAnimationFrame
+      jumpSimBtn.addEventListener('click', () => {
+        stopJumpAnimation();
+
+        const startTime = performance.now();
+        const { earthTime, moonTime, earthHeight, moonHeight, earthPx, moonPx } = currentPhysics;
+        const maxDurationMs = Math.max(earthTime, moonTime) * 1000;
+
+        earthLiveHeight.style.opacity = '1';
+        moonLiveHeight.style.opacity = '1';
+
+        const animateJump = (now) => {
+          const elapsedSec = (now - startTime) / 1000;
+
+          // คำนวณตำแหน่งฝั่งโลก (วิถีพาราโบลา: 4 * u * (1 - u))
+          if (elapsedSec < earthTime) {
+            const uE = elapsedSec / earthTime;
+            const factorE = 4 * uE * (1 - uE);
+            astroEarth.style.transform = `translateY(${-(earthPx * factorE).toFixed(2)}px)`;
+            earthLiveHeight.textContent = `${(earthHeight * factorE).toFixed(2)} ม.`;
+          } else {
+            astroEarth.style.transform = 'translateY(0px)';
+            earthLiveHeight.textContent = '0.00 ม.';
+            earthLiveHeight.style.opacity = '0';
+          }
+
+          // คำนวณตำแหน่งฝั่งดวงจันทร์ (วิถีพาราโบลา)
+          if (elapsedSec < moonTime) {
+            const uM = elapsedSec / moonTime;
+            const factorM = 4 * uM * (1 - uM);
+            astroMoon.style.transform = `translateY(${-(moonPx * factorM).toFixed(2)}px)`;
+            moonLiveHeight.textContent = `${(moonHeight * factorM).toFixed(2)} ม.`;
+          } else {
+            astroMoon.style.transform = 'translateY(0px)';
+            moonLiveHeight.textContent = '0.00 ม.';
+            moonLiveHeight.style.opacity = '0';
+          }
+
+          if (now - startTime < maxDurationMs + 50) {
+            jumpAnimFrame = requestAnimationFrame(animateJump);
+          } else {
+            jumpAnimFrame = null;
+          }
+        };
+
+        jumpAnimFrame = requestAnimationFrame(animateJump);
+      });
+
+      updateGravityCalc(60);
+
+        /* --------------------------------------------------------
+           6. แบบทดสอบวัดความรู้ (Interactive Quiz 5 ข้อ)
+        -------------------------------------------------------- */
+        const quizQuestions = [
+          {
+            question: '1. ยานลงจอดดวงจันทร์ Eagle ของภารกิจ Apollo 11 ลงจอดที่บริเวณใดบนดวงจันทร์?',
+            options: [
+              'ทะเลแห่งพายุ (Ocean of Storms)',
+              'ทะเลแห่งความสงบ (Sea of Tranquility)',
+              'หลุมอุกกาบาตไทโค (Tycho Crater)',
+              'ขั้วใต้ของดวงจันทร์ (Lunar South Pole)'
+            ],
+            correct: 1,
+            explanation: 'ยาน Eagle ลงจอดที่ "ทะเลแห่งความสงบ" (Mare Tranquillitatis / Sea of Tranquility) เมื่อวันที่ 20 กรกฎาคม 1969 เนื่องจากเป็นพื้นที่ราบเรียบเหมาะแก่การลงจอด'
+          },
+          {
+            question: '2. นักบินอวกาศคนใดทำหน้าที่ควบคุมยานบังคับการ Columbia โคจรรอบดวงจันทร์โดยไม่ได้ลงไปเหยียบพื้นผิว?',
+            options: [
+              'นีล อาร์มสตรอง (Neil Armstrong)',
+              'บัซซ์ อัลดริน (Buzz Aldrin)',
+              'ไมเคิล คอลลินส์ (Michael Collins)',
+              'จิม โลเวลล์ (Jim Lovell)'
+            ],
+            correct: 2,
+            explanation: 'ไมเคิล คอลลินส์ ทำหน้าที่เป็นนักบินยานบังคับการ (Command Module Pilot) คอยควบคุมยาน Columbia โคจรรอบดวงจันทร์เพียงลำพังเพื่อรอรับอาร์มสตรองและอัลดรินกลับสู่โลก'
+          },
+          {
+            question: '3. จรวดขนาดยักษ์ 3 ท่อนที่ใช้ส่งยาน Apollo 11 ขึ้นสู่อวกาศมีชื่อว่าอะไร?',
+            options: [
+              'Falcon Heavy',
+              'Atlas V',
+              'Saturn V',
+              'Space Launch System (SLS)'
+            ],
+            correct: 2,
+            explanation: 'จรวด Saturn V มีความสูงถึง 110.6 เมตร และเป็นจรวดที่ทรงพลังและประสบความสำเร็จ 100% ในการส่งมนุษย์เดินทางไปยังดวงจันทร์'
+          },
+          {
+            question: '4. หากคุณมีน้ำหนักตัว 60 กิโลกรัมบนโลก เมื่ออยู่บนดวงจันทร์จะมีน้ำหนักประมาณกี่กิโลกรัม?',
+            options: [
+              'ประมาณ 10 กิโลกรัม',
+              'ประมาณ 30 กิโลกรัม',
+              'ประมาณ 60 กิโลกรัมเท่าเดิม',
+              '0 กิโลกรัม (ไร้น้ำหนัก)'
+            ],
+            correct: 0,
+            explanation: 'แรงโน้มถ่วงบนดวงจันทร์มีค่าประมาณ 1 ใน 6 (16.5%) ของโลก ดังนั้นน้ำหนัก 60 กก. บนโลก จะเหลือเพียงประมาณ 9.9–10 กก. บนดวงจันทร์'
+          },
+          {
+            question: '5. นักบินอวกาศ Apollo 11 เก็บตัวอย่างหินและดินจากดวงจันทร์กลับมาศึกษาบนโลกทั้งหมดประมาณกี่กิโลกรัม?',
+            options: [
+              '2.5 กิโลกรัม',
+              '10.0 กิโลกรัม',
+              '21.5 กิโลกรัม',
+              '85.0 กิโลกรัม'
+            ],
+            correct: 2,
+            explanation: 'นีล อาร์มสตรอง และบัซซ์ อัลดริน เก็บตัวอย่างหินและดินจากดวงจันทร์กลับมาได้ถึง 21.5 กิโลกรัม ซึ่งช่วยไขปริศนากำเนิดดวงจันทร์และระบบสุริยะได้อย่างมหาศาล'
+          }
+        ];
+
+        let quizIdx = 0;
+        let quizScore = 0;
+        let answeredCurrent = false;
+
+        const quizContainer = document.getElementById('quiz-container');
+        const quizResult = document.getElementById('quiz-result');
+        const quizProgressText = document.getElementById('quiz-progress-text');
+        const quizScoreBadge = document.getElementById('quiz-score-badge');
+        const quizProgressBar = document.getElementById('quiz-progress-bar');
+        const quizQuestionEl = document.getElementById('quiz-question');
+        const quizOptionsEl = document.getElementById('quiz-options');
+        const quizFeedback = document.getElementById('quiz-feedback');
+        const quizFeedbackTitle = document.getElementById('quiz-feedback-title');
+        const quizFeedbackDesc = document.getElementById('quiz-feedback-desc');
+        const quizNextBtn = document.getElementById('quiz-next-btn');
+        const quizRestartBtn = document.getElementById('quiz-restart-btn');
+
+        const loadQuizQuestion = () => {
+          answeredCurrent = false;
+          const q = quizQuestions[quizIdx];
+
+          quizProgressText.textContent = `ข้อที่ ${quizIdx + 1} จาก ${quizQuestions.length}`;
+          quizScoreBadge.textContent = `คะแนน: ${quizScore}`;
+          quizProgressBar.style.width = `${((quizIdx + 1) / quizQuestions.length) * 100}%`;
+          quizQuestionEl.textContent = q.question;
+
+          quizFeedback.classList.add('hidden');
+          quizNextBtn.classList.add('hidden');
+          quizOptionsEl.innerHTML = '';
+
+          q.options.forEach((optText, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full text-left px-5 py-3.5 rounded-2xl bg-space-950/80 border border-slate-700/80 text-slate-200 hover:border-sky-400/70 hover:bg-slate-800/70 transition text-sm sm:text-base flex items-center gap-3';
+            btn.innerHTML = `
+              <span class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center font-display text-xs text-slate-300 shrink-0">${String.fromCharCode(65 + i)}</span>
+              <span>${optText}</span>
+            `;
+            btn.addEventListener('click', () => handleAnswer(i, btn));
+            quizOptionsEl.appendChild(btn);
+          });
+        };
+
+        const handleAnswer = (selectedIdx, clickedBtn) => {
+          if (answeredCurrent) return;
+          answeredCurrent = true;
+
+          const q = quizQuestions[quizIdx];
+          const isCorrect = selectedIdx === q.correct;
+          if (isCorrect) quizScore++;
+
+          quizScoreBadge.textContent = `คะแนน: ${quizScore}`;
+
+          // ปิดการกดซ้ำและแสดงสีเฉลยทุกตัวเลือก
+          const allButtons = quizOptionsEl.querySelectorAll('button');
+          allButtons.forEach((btn, i) => {
+            btn.disabled = true;
+            if (i === q.correct) {
+              btn.className = 'w-full text-left px-5 py-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400 text-emerald-100 text-sm sm:text-base flex items-center gap-3';
+            } else if (i === selectedIdx && !isCorrect) {
+              btn.className = 'w-full text-left px-5 py-3.5 rounded-2xl bg-rose-500/20 border border-rose-400 text-rose-100 text-sm sm:text-base flex items-center gap-3';
+            } else {
+              btn.className = 'w-full text-left px-5 py-3.5 rounded-2xl bg-space-950/40 border border-slate-800 text-slate-500 text-sm sm:text-base flex items-center gap-3 opacity-60';
+            }
+          });
+
+          // แสดงคำอธิบายเฉลย
+          quizFeedback.classList.remove('hidden');
+          if (isCorrect) {
+            quizFeedback.className = 'rounded-2xl p-4 mb-6 text-sm leading-relaxed bg-emerald-500/15 border border-emerald-500/40';
+            quizFeedbackTitle.className = 'font-bold mb-1 text-emerald-300';
+            quizFeedbackTitle.textContent = '✓ คำตอบถูกต้อง! ยอดเยี่ยมมาก';
+          } else {
+            quizFeedback.className = 'rounded-2xl p-4 mb-6 text-sm leading-relaxed bg-rose-500/15 border border-rose-500/40';
+            quizFeedbackTitle.className = 'font-bold mb-1 text-rose-300';
+            quizFeedbackTitle.textContent = '✕ ยังไม่ถูกต้อง มาดูเฉลยกัน';
+          }
+          quizFeedbackDesc.textContent = q.explanation;
+
+          quizNextBtn.textContent = quizIdx === quizQuestions.length - 1 ? 'ดูสรุปคะแนนและรับยศอวกาศ →' : 'ข้อถัดไป →';
+          quizNextBtn.classList.remove('hidden');
+        };
+
+        const showQuizResult = () => {
+          quizContainer.classList.add('hidden');
+          quizResult.classList.remove('hidden');
+
+          let rank = '';
+          let message = '';
+          let badgeColor = '#F59E0B';
+
+          if (quizScore === 5) {
+            rank = 'ผู้บัญชาการภารกิจดวงจันทร์ (Lunar Commander)';
+            message = 'สุดยอดมาก! คุณมีความรู้เรื่องภารกิจ Apollo 11 ครบถ้วนระดับผู้เชี่ยวชาญ พร้อมออกเดินทางสู่ดวงจันทร์แล้ว!';
+            badgeColor = '#F59E0B';
+          } else if (quizScore >= 3) {
+            rank = 'นักบินอวกาศอาวุโส (Senior Astronaut)';
+            message = 'เก่งมาก! คุณเข้าใจหัวใจสำคัญของภารกิจ Apollo 11 เป็นอย่างดี ลองทบทวนอีกนิดเพื่อพิชิตคะแนนเต็มกันนะ';
+            badgeColor = '#38BDF8';
+          } else {
+            rank = 'นักเรียนนายเรืออวกาศ (Space Cadet)';
+            message = 'เริ่มต้นได้ดี! ลองย้อนขึ้นไปสำรวจไทม์ไลน์และยานอวกาศด้านบน แล้วกลับมาทดสอบใหม่อีกครั้งได้เลย';
+            badgeColor = '#818CF8';
+          }
+
+          document.getElementById('result-rank').textContent = rank;
+          document.getElementById('result-score-text').textContent = `คุณทำได้ ${quizScore} / ${quizQuestions.length} คะแนน`;
+          document.getElementById('result-message').textContent = message;
+          document.getElementById('result-badge-svg').innerHTML = `
+            <svg viewBox="0 0 100 100" class="w-24 h-24">
+              <circle cx="50" cy="50" r="44" fill="${badgeColor}22" stroke="${badgeColor}" stroke-width="3"/>
+              <polygon points="50,18 58,38 80,40 63,54 68,76 50,64 32,76 37,54 20,40 42,38" fill="${badgeColor}"/>
+            </svg>
+          `;
+        };
+
+        quizNextBtn.addEventListener('click', () => {
+          if (quizIdx < quizQuestions.length - 1) {
+            quizIdx++;
+            loadQuizQuestion();
+          } else {
+            showQuizResult();
+          }
+        });
+
+        quizRestartBtn.addEventListener('click', () => {
+          quizIdx = 0;
+          quizScore = 0;
+          quizResult.classList.add('hidden');
+          quizContainer.classList.remove('hidden');
+          loadQuizQuestion();
+        });
+
+        loadQuizQuestion();
+      });
+    </script>
+  </body>
+</html>
